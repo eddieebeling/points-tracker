@@ -25,6 +25,8 @@ const paths = {
   forward: "M9 6l6 6-6 6",
   plus: "M12 5v14 M5 12h14",
   sun: "M12 3v2 M12 19v2 M3 12h2 M19 12h2 M5.6 5.6l1.4 1.4 M17 17l1.4 1.4 M5.6 18.4L7 17 M17 7l1.4-1.4 M16 12a4 4 0 1 1-8 0a4 4 0 0 1 8 0z",
+  share: "M12 3v12 M8 7l4-4 4 4 M6 11H5v10h14V11h-1",
+  "add-square": "M4 4h16v16H4z M12 8v8 M8 12h8",
   moon: "M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z",
 };
 

@@ -15,6 +15,10 @@
       </div>
     </section>
 
+    <div class="view__section">
+      <InstallPrompt />
+    </div>
+
     <section class="view__section" aria-labelledby="account-title">
       <h2 id="account-title" class="view__section-title">Account</h2>
       <p v-if="email" class="settings__email">Signed in as {{ email }}</p>
