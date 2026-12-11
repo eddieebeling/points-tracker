@@ -62,6 +62,9 @@ export const verifyCode = async (event, email, code) => {
   await storage.removeItem(keyFor(email));
 };
 
+// If the email can't be sent, forget the code so the next attempt isn't held back by the one-minute limit.
+export const discardCode = (email) => useStorage("points").removeItem(keyFor(email));
+
 export const sendCodeEmail = async (event, email, code) => {
   const { resendApiKey, emailFrom } = useRuntimeConfig(event);
 
@@ -85,7 +88,8 @@ export const sendCodeEmail = async (event, email, code) => {
       html: `<p style="font:16px/1.6 Arial,sans-serif">Your Points sign-in code is</p><p style="font:700 32px/1.2 Georgia,serif;letter-spacing:.12em">${code}</p><p style="font:14px/1.6 Arial,sans-serif;color:#665b78">It expires in 10 minutes. If you didn't ask for it, you can ignore this email.</p>`,
     },
   }).catch((caught) => {
-    console.error("[points] Resend error", caught?.data || caught?.message);
-    throw createError({ statusCode: 502, statusMessage: "We couldn't send the email. Try again in a minute." });
+    // Resend's reason (e.g. unverified domain, invalid key) appears in Netlify's function logs.
+    console.error("[points] Resend error", caught?.statusCode, JSON.stringify(caught?.data || caught?.message));
+    throw createError({ statusCode: 502, statusMessage: "We couldn't send the email. Try again, or check the email settings." });
   });
 };

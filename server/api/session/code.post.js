@@ -6,7 +6,14 @@ export default defineEventHandler(async (event) => {
 
   if (canSignIn(event, email)) {
     const code = await issueCode(event, email);
-    if (code) await sendCodeEmail(event, email, code);
+    if (code) {
+      try {
+        await sendCodeEmail(event, email, code);
+      } catch (error) {
+        await discardCode(email);
+        throw error;
+      }
+    }
   }
 
   return { sent: true };
