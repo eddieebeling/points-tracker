@@ -55,6 +55,10 @@ const props = defineProps({
     type: Array,
     required: true,
   },
+  initialProgramId: {
+    type: String,
+    default: "",
+  },
   saving: {
     type: Boolean,
     default: false,
@@ -64,7 +68,8 @@ const props = defineProps({
 const emit = defineEmits(["save", "cancel"]);
 
 const today = new Date().toISOString().slice(0, 10);
-const blank = () => ({ programId: props.programs[0]?.id || "", title: "", points: null, requirement: "", dueDate: "", status: "pending", earnedAt: today, addToBalance: false });
+const startingProgram = () => (props.programs.some((item) => item.id === props.initialProgramId) ? props.initialProgramId : props.programs[0]?.id || "");
+const blank = () => ({ programId: startingProgram(), title: "", points: null, requirement: "", dueDate: "", status: "pending", earnedAt: today, addToBalance: false });
 const form = reactive(blank());
 
 watch(() => props.reward, (reward) => {

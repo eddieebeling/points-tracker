@@ -40,6 +40,10 @@ const props = defineProps({
     type: Array,
     required: true,
   },
+  initialProgramId: {
+    type: String,
+    default: "",
+  },
   saving: {
     type: Boolean,
     default: false,
@@ -50,7 +54,8 @@ defineEmits(["save", "cancel"]);
 
 const format = useFormat();
 const today = new Date().toISOString().slice(0, 10);
-const form = reactive({ programId: props.programs[0]?.id || "", date: today, title: "", points: null, cashPrice: null, feesPaid: 0 });
+const startingProgram = props.programs.some((item) => item.id === props.initialProgramId) ? props.initialProgramId : props.programs[0]?.id || "";
+const form = reactive({ programId: startingProgram, date: today, title: "", points: null, cashPrice: null, feesPaid: 0 });
 
 const preview = computed(() => {
   const draft = { points: Number(form.points) || 0, cashPrice: Number(form.cashPrice) || 0, feesPaid: Number(form.feesPaid) || 0 };

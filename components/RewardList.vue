@@ -18,10 +18,9 @@
         <span class="reward-list__points">+{{ format.points(reward.points) }}</span>
         <span class="reward-list__value">{{ format.money(pointsValue(reward.points, programs, reward.programId, source)) }}</span>
       </div>
-      <div class="reward-list__actions">
-        <Button variant="secondary" @click="$emit('edit', reward)">Edit<span class="sr-only"> {{ reward.title }}</span></Button>
-        <Button variant="secondary" @click="$emit('remove', reward)">Delete<span class="sr-only"> {{ reward.title }}</span></Button>
-      </div>
+      <NuxtLink class="reward-list__edit" :to="`/rewards/${reward.id}/edit`">
+        <AppIcon name="forward" /><span class="sr-only">Edit {{ reward.title }}</span>
+      </NuxtLink>
     </li>
   </ul>
 </template>
@@ -48,7 +47,7 @@ defineProps({
   },
 });
 
-defineEmits(["toggle", "edit", "remove"]);
+defineEmits(["toggle"]);
 
 const format = useFormat();
 
@@ -108,14 +107,16 @@ const dueLabel = (reward) => {
   &__amount { display: flex; flex-direction: column; align-items: flex-end; gap: size(.5); font-variant-numeric: tabular-nums; white-space: nowrap; }
   &__points { font-size: var(--ee-theme-font-size-supporting); }
   &__value { color: var(--ee-theme-accent-emphasis); font-family: var(--ee-theme-font-display); font-size: var(--ee-theme-font-size-emphasis); }
-  &__actions { display: flex; gap: size(1); }
+  &__edit { display: grid; place-items: center; width: 40px; height: 40px; color: var(--ee-theme-text-secondary); transition: color .2s ease; }
+  &__edit:hover { color: var(--ee-theme-contrast); }
+  &__edit .app-icon { width: 18px; height: 18px; }
 
   &__item--earned &__title { color: var(--ee-theme-text-secondary); }
 
   @media (max-width: 800px) {
-    &__item { grid-template-columns: auto 1fr; gap: size(1.5) size(2); align-items: start; }
-    &__amount { grid-column: 2; flex-direction: row; align-items: baseline; gap: size(1.5); }
-    &__actions { grid-column: 2; }
+    &__item { grid-template-columns: auto 1fr auto; gap: size(1.5) size(2); align-items: start; }
+    &__amount { grid-column: 2; grid-row: 2; flex-direction: row; align-items: baseline; gap: size(1.5); }
+    &__edit { grid-column: 3; grid-row: 1 / span 2; align-self: center; }
   }
 }
 </style>

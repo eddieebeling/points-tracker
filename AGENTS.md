@@ -8,7 +8,14 @@ Points tracker: Nuxt 3 + Vue 3, JavaScript only (no TypeScript), deployed to Net
 - BEM class names; reusable components own their styles in their SFC. Page/section styles live in `assets/css/main.scss`.
 - Use `--ee-theme-*` semantic custom properties and the `size($value)` helper (`size(2)` = `1rem`) from `assets/css/_functions.scss`.
 - Theme values live in `tokens/dark.json` and `tokens/light.json`; run `npm run tokens` after changes. Never edit `assets/css/_tokens-*.scss` directly.
-- `tokens/`, `build.js`, `_functions.scss`, `Button.vue`, `TextLink.vue`, `NavLink.vue` are copies from `../eddieebeling`. Keep them in sync; additions here (Button `secondary` variant, `FormField.vue`) are candidates to upstream.
+- `tokens/`, `build.js`, `_functions.scss`, `Button.vue`, `TextLink.vue`, `NavLink.vue` are copies from `../eddieebeling`. Keep them in sync; additions here (Button `secondary` variant and `to` prop, TextLink trailing-space fix, NavLink NuxtLink support, `FormField.vue`) are candidates to upstream.
+
+## App structure
+
+- Each view is a route in `pages/`; forms get their own routes rather than in-page sections or anchors. Saves and deletes navigate with `replace` so Back never returns to a stale form.
+- `layouts/default.vue` is the signed-in shell (`AppHeader`, `AppNav`); `pages/login.vue` uses the `bare` layout.
+- Read and change data through `usePortfolio()` (loaded once, shared); views render once `portfolio` is set.
+- App icons in `public/` are rendered from `public/icon.svg`; regenerate the PNGs if the mark changes.
 
 ## Data
 

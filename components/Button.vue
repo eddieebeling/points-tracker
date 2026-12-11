@@ -1,12 +1,13 @@
 <template>
   <component
-    :is="href ? 'a' : 'button'"
+    :is="to ? NuxtLink : href ? 'a' : 'button'"
     :class="['button', `button--${variant}`]"
+    :to="to || undefined"
     :href="href || undefined"
-    :type="href ? undefined : type"
-    :disabled="href ? undefined : disabled || undefined"
-    :aria-disabled="href && disabled ? 'true' : undefined"
-    :tabindex="href && disabled ? -1 : undefined"
+    :type="href || to ? undefined : type"
+    :disabled="href || to ? undefined : disabled || undefined"
+    :aria-disabled="(href || to) && disabled ? 'true' : undefined"
+    :tabindex="(href || to) && disabled ? -1 : undefined"
   >
     <slot />
     <span v-if="icon" class="button__icon" aria-hidden="true">{{ icon }}</span>
@@ -14,7 +15,14 @@
 </template>
 
 <script setup>
+import { NuxtLink } from "#components";
+
 defineProps({
+  // In-app route, rendered as a NuxtLink (an addition to the portfolio's Button).
+  to: {
+    type: [String, Object],
+    default: "",
+  },
   href: {
     type: String,
     default: "",

@@ -1,6 +1,6 @@
 export default defineNuxtRouteMiddleware(async (to) => {
-  const { authenticated } = await $fetch("/api/session");
+  const authenticated = await useSession().check();
 
-  if (!authenticated && to.path !== "/login") return navigateTo("/login");
-  if (authenticated && to.path === "/login") return navigateTo("/");
+  if (!authenticated && to.path !== "/login") return navigateTo("/login", { replace: true });
+  if (authenticated && to.path === "/login") return navigateTo("/", { replace: true });
 });

@@ -1,18 +1,17 @@
 <template>
-  <nav class="app-header shell" aria-label="Main">
-    <NuxtLink class="app-header__wordmark" to="/"><span class="app-header__mark" aria-hidden="true">EE</span><span>POINTS</span></NuxtLink>
-    <div v-if="signedIn" class="app-header__links">
-      <NavLink href="/">Dashboard</NavLink>
-      <NavLink href="/review">Year in review</NavLink>
-    </div>
+  <header class="app-header shell">
+    <NuxtLink class="app-header__wordmark" to="/"><span class="app-header__mark" aria-hidden="true">P</span><span>POINTS</span></NuxtLink>
+    <AppNav v-if="signedIn" class="app-header__nav" />
     <div class="app-header__actions">
-      <button class="app-header__toggle" type="button" :aria-pressed="theme === 'light'" @click="toggleTheme">
-        <span class="app-header__icon" aria-hidden="true">{{ theme === "dark" ? "☀" : "☾" }}</span>
+      <NuxtLink v-if="signedIn" class="app-header__button" to="/settings" :aria-current="route.path === '/settings' ? 'page' : undefined">
+        <AppIcon name="settings" /><span class="app-header__button-label">Settings</span>
+      </NuxtLink>
+      <button v-else class="app-header__button" type="button" :aria-pressed="theme === 'light'" @click="toggleTheme">
+        <span aria-hidden="true">{{ theme === "dark" ? "☀" : "☾" }}</span>
         <span>{{ theme === "dark" ? "Light" : "Dark" }}<span class="sr-only"> theme</span></span>
       </button>
-      <button v-if="signedIn" class="app-header__toggle" type="button" @click="signOut">Sign out</button>
     </div>
-  </nav>
+  </header>
 </template>
 
 <script setup>
@@ -23,12 +22,8 @@ defineProps({
   },
 });
 
+const route = useRoute();
 const { theme, toggleTheme } = useTheme();
-
-const signOut = async () => {
-  await $fetch("/api/session", { method: "DELETE" });
-  await navigateTo("/login");
-};
 </script>
 
 <style lang="scss">
@@ -43,13 +38,12 @@ const signOut = async () => {
   border-bottom: 1px solid var(--ee-theme-border-subtle);
 
   &__wordmark { display: flex; align-items: center; gap: size(1.5); font-size: var(--ee-theme-font-size-brand); letter-spacing: .18em; font-weight: 700; }
-  &__mark { display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid var(--ee-theme-accent-emphasis); border-radius: 50%; color: var(--ee-theme-accent-emphasis); font-family: var(--ee-theme-font-display); font-size: var(--ee-theme-font-size-brand); letter-spacing: -.08em; }
-  &__links { display: flex; gap: size(4.25); margin-left: auto; }
+  &__mark { display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid var(--ee-theme-accent-emphasis); border-radius: 50%; color: var(--ee-theme-accent-emphasis); font-family: var(--ee-theme-font-display); font-style: italic; font-size: var(--ee-theme-font-size-supporting); font-weight: 400; letter-spacing: 0; }
+  &__nav { margin-left: auto; }
   &__actions { display: flex; align-items: center; gap: size(1.5); margin-left: auto; }
-  &__links + &__actions { margin-left: size(4); }
-  &__icon { font-size: var(--ee-theme-font-size-symbol); line-height: 0; }
+  &__nav + &__actions { margin-left: size(4); }
 
-  &__toggle {
+  &__button {
     display: inline-flex;
     align-items: center;
     gap: size(1);
@@ -62,18 +56,18 @@ const signOut = async () => {
     cursor: pointer;
     transition: color .2s ease, border-color .2s ease;
 
-    &:hover, &:focus-visible { color: var(--ee-theme-contrast); border-color: var(--ee-theme-contrast); }
+    .app-icon { width: 18px; height: 18px; }
+    &:hover, &:focus-visible, &[aria-current="page"] { color: var(--ee-theme-contrast); border-color: var(--ee-theme-contrast); }
   }
 
   @media (max-width: 800px) {
-    height: auto;
-    min-height: 76px;
-    flex-wrap: wrap;
-    gap: size(2) size(3);
-    padding: size(2) size(0);
+    height: 64px;
+    padding-top: env(safe-area-inset-top);
+    box-sizing: content-box;
 
-    &__links { order: 3; width: 100%; margin-left: 0; gap: size(3); }
-    &__links + &__actions { margin-left: auto; }
+    &__nav + &__actions { margin-left: auto; }
+    &__button-label { display: none; }
+    &__button { padding: size(1); border-color: transparent; }
   }
 }
 </style>

@@ -32,6 +32,9 @@ Local data is written to `.data/points/` (git-ignored).
 ## How it works
 
 - `ssr: false` — the UI is a client-rendered SPA; Nitro server routes in `server/api` deploy as a Netlify Function.
+- Views are routes: `/` overview, `/programs` (with `/programs/new`, `/programs/:id`, `/programs/:id/edit`), `/rewards` (`?view=earned`, `/rewards/new`, `/rewards/:id/edit`), `/redemptions` (`/redemptions/new`), `/review/:year` and `/settings`. Forms have their own routes and return to where they were opened from.
+- `layouts/default.vue` is the app shell: header navigation on desktop, a bottom tab bar on phones. Portfolio data loads once and is shared across views (`usePortfolio`); the session is checked once per app load (`useSession`).
+- It's an installable PWA (`@vite-pwa/nuxt`): a web app manifest, icons in `public/`, and a service worker that caches the app shell. `/api` requests always go to the network.
 - `POST /api/session` checks the password and sets a sealed, httpOnly session cookie. `server/middleware/auth.js` guards every other `/api` route.
 - `GET /api/portfolio`, `POST /api/programs`, `PUT/DELETE /api/programs/:id`, `PUT /api/settings`, `POST /api/rewards`, `PUT/DELETE /api/rewards/:id`, `PUT /api/rewards/:id/earned`, `POST /api/redemptions` and `DELETE /api/redemptions/:id` read and write one JSON document per user at `users:<userId>:portfolio`.
 - Rewards and redemptions move points in and out of balances, and deleting one reverses only what the app added. A reward logged as "already earned" without adding to the balance never changes it.

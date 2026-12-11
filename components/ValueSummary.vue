@@ -1,7 +1,7 @@
 <template>
   <section class="value-summary" aria-labelledby="value-summary-title">
     <p class="eyebrow"><span class="eyebrow__dot" aria-hidden="true"></span>Estimated portfolio value · {{ sourceName }}</p>
-    <h1 id="value-summary-title" class="value-summary__total">{{ format.money(total) }}</h1>
+    <h1 id="value-summary-title" class="value-summary__total" tabindex="-1">{{ format.money(total) }}</h1>
     <dl class="value-summary__stats">
       <div class="value-summary__stat">
         <dt>Programs</dt>

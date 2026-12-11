@@ -1,22 +1,41 @@
 export const usePortfolio = () => {
   const portfolio = useState("portfolio", () => null);
   const error = useState("portfolio-error", () => "");
+  const loading = useState("portfolio-loading", () => null);
 
   const run = async (request) => {
     error.value = "";
     try {
       portfolio.value = await request();
+      return portfolio.value;
     } catch (caught) {
-      if (caught?.statusCode === 401) return navigateTo("/login");
+      if (caught?.statusCode === 401) {
+        useState("authenticated").value = false;
+        await navigateTo("/login", { replace: true });
+        return null;
+      }
       error.value = caught?.data?.statusMessage || caught?.statusMessage || "Something went wrong. Try again.";
       throw caught;
     }
   };
 
+  const load = () => run(() => $fetch("/api/portfolio"));
+
+  // Load once and share across views; concurrent callers wait on the same request.
+  const ensureLoaded = () => {
+    if (portfolio.value) return Promise.resolve(portfolio.value);
+    loading.value ||= load().finally(() => { loading.value = null; });
+    return loading.value;
+  };
+
+  const source = computed(() => portfolio.value?.settings?.valuationSource || "tpg");
+
   return {
     portfolio,
     error,
-    load: () => run(() => $fetch("/api/portfolio")),
+    source,
+    load,
+    ensureLoaded,
     addProgram: (program) => run(() => $fetch("/api/programs", { method: "POST", body: program })),
     updateProgram: (id, program) => run(() => $fetch(`/api/programs/${id}`, { method: "PUT", body: program })),
     removeProgram: (id) => run(() => $fetch(`/api/programs/${id}`, { method: "DELETE" })),
