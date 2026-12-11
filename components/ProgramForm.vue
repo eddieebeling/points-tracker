@@ -24,6 +24,10 @@
       </FormField>
     </div>
 
+    <FormField label="Membership number (optional)" hint="Hidden on the program page until you choose to show it. Never shown in lists.">
+      <input v-model="form.memberNumber" class="form-field__control" type="text" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. 123456789">
+    </FormField>
+
     <FormField label="Notes (optional)">
       <input v-model="form.notes" class="form-field__control" type="text" maxlength="500" placeholder="e.g. Sign-up bonus, expires in 24 months">
     </FormField>
@@ -55,13 +59,13 @@ const props = defineProps({
 
 const emit = defineEmits(["save", "cancel"]);
 
-const blank = () => ({ name: "", category: "card", presetId: null, balance: 0, centsPerPoint: 1, notes: "" });
+const blank = () => ({ name: "", category: "card", presetId: null, balance: 0, centsPerPoint: 1, notes: "", memberNumber: "" });
 const form = reactive(blank());
 const format = useFormat();
 
 const reset = () => {
   const source = props.program || blank();
-  Object.assign(form, { name: source.name, category: source.category, presetId: source.presetId ?? null, balance: source.balance, centsPerPoint: source.centsPerPoint, notes: source.notes || "" });
+  Object.assign(form, { name: source.name, category: source.category, presetId: source.presetId ?? null, balance: source.balance, centsPerPoint: source.centsPerPoint, notes: source.notes || "", memberNumber: source.memberNumber || "" });
 };
 
 watch(() => props.program, reset, { immediate: true });

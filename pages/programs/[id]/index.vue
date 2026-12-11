@@ -24,6 +24,8 @@
         </div>
       </dl>
 
+      <MemberNumber v-if="program.memberNumber" :value="program.memberNumber" />
+
       <div class="quick-actions">
         <Button :to="`/rewards/new?program=${program.id}`" variant="secondary">Add reward</Button>
         <Button :to="`/redemptions/new?program=${program.id}`" variant="secondary">Log redemption</Button>

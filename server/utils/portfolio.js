@@ -48,12 +48,14 @@ export const parseProgram = (body) => {
   const balance = Number(body?.balance);
   const centsPerPoint = Number(body?.centsPerPoint);
   const notes = typeof body?.notes === "string" ? body.notes.trim().slice(0, 500) : "";
+  const memberNumber = typeof body?.memberNumber === "string" ? body.memberNumber.trim() : "";
 
+  if (memberNumber && !/^[A-Za-z0-9 -]{1,40}$/.test(memberNumber)) throw createError({ statusCode: 400, statusMessage: "Membership numbers can use letters, numbers, spaces, and dashes (40 characters at most)." });
   if (!name || name.length > 100) throw createError({ statusCode: 400, statusMessage: "Give the program a name." });
   if (!Number.isFinite(balance) || balance < 0 || balance > 1e10) throw createError({ statusCode: 400, statusMessage: "Balance must be zero or more." });
   if (!Number.isFinite(centsPerPoint) || centsPerPoint < 0 || centsPerPoint > 100) throw createError({ statusCode: 400, statusMessage: "Value per point must be between 0 and 100 cents." });
 
-  return { name, category, presetId, balance: Math.round(balance), centsPerPoint, notes };
+  return { name, category, presetId, balance: Math.round(balance), centsPerPoint, notes, memberNumber };
 };
 
 export const parseSettings = (body) => {
