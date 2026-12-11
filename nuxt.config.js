@@ -9,17 +9,21 @@ export default defineNuxtConfig({
   ssr: false,
   modules: ["@vite-pwa/nuxt"],
   css: ["~/assets/css/main.scss"],
+  // Set each in Netlify as an environment variable, e.g. NUXT_OWNER_EMAIL. See .env.example.
   runtimeConfig: {
-    // Set in Netlify as NUXT_APP_PASSWORD and NUXT_SESSION_SECRET (32+ characters).
-    appPassword: "",
     sessionSecret: "",
+    ownerEmail: "",
+    allowSignups: false,
+    resendApiKey: "",
+    emailFrom: "",
   },
   nitro: {
     // Prerender the SPA shell so the service worker can serve it for every route, even offline.
     prerender: { routes: ["/"] },
     // Production: Netlify Blobs. Local dev: JSON files in .data/points.
+    // Strong consistency so a code or balance written in one request is read back in the next.
     storage: {
-      points: { driver: "netlify-blobs", name: "points" },
+      points: { driver: "netlify-blobs", name: "points", consistency: "strong" },
     },
     devStorage: {
       points: { driver: "fs", base: "./.data/points" },

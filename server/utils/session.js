@@ -1,5 +1,4 @@
-// Single-user for now: a successful login stores userId "owner" in a sealed cookie.
-// When accounts arrive, the session keeps the same shape with a real user id.
+// A successful sign-in stores the user's id and email in a sealed, httpOnly cookie for 30 days.
 export const useAppSession = (event) => {
   const { sessionSecret } = useRuntimeConfig(event);
 

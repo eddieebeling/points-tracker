@@ -15,19 +15,23 @@ Styled with the eddieebeling.com design system (tokens, `size()` helper, Button,
 
 ```bash
 npm install
-cp .env.example .env   # then set a password and a 32+ character session secret
+cp .env.example .env   # set NUXT_SESSION_SECRET and NUXT_OWNER_EMAIL
 npm run dev
 ```
 
-Local data is written to `.data/points/` (git-ignored).
+Sign in with the owner email. Without a Resend key, the 6-digit code is printed in the dev server's terminal instead of being emailed. Local data is written to `.data/points/` (git-ignored).
 
 ## Deploy to Netlify
 
 1. Push this repo to GitHub and import it in Netlify (`netlify.toml` sets `npm run build` and `dist`).
-2. In **Site configuration → Environment variables**, add:
-   - `NUXT_APP_PASSWORD` — the password you sign in with
-   - `NUXT_SESSION_SECRET` — a random string of 32+ characters (`openssl rand -base64 48`)
-3. Deploy. Data is stored in Netlify Blobs (store `points`), created automatically.
+2. Set up email sending with [Resend](https://resend.com): add and verify your domain (it gives you DNS records to add), then create an API key.
+3. In **Site configuration → Environment variables**, add:
+   - `NUXT_SESSION_SECRET`: a random string of 32+ characters (`openssl rand -base64 48`)
+   - `NUXT_OWNER_EMAIL`: the email you sign in with
+   - `NUXT_RESEND_API_KEY`: your Resend API key
+   - `NUXT_EMAIL_FROM`: the sender, e.g. `Points <signin@yourdomain.com>`, on the domain you verified
+   - `NUXT_ALLOW_SIGNUPS`: `false` for now
+4. Deploy. Data is stored in Netlify Blobs (store `points`), created automatically.
 
 ## How it works
 
@@ -35,15 +39,16 @@ Local data is written to `.data/points/` (git-ignored).
 - Views are routes: `/` overview, `/programs` (with `/programs/new`, `/programs/:id`, `/programs/:id/edit`), `/rewards` (`?view=earned`, `/rewards/new`, `/rewards/:id/edit`), `/redemptions` (`/redemptions/new`), `/review/:year` and `/settings`. Forms have their own routes and return to where they were opened from.
 - `layouts/default.vue` is the app shell: header navigation on desktop, a bottom tab bar on phones. Portfolio data loads once and is shared across views (`usePortfolio`); the session is checked once per app load (`useSession`).
 - It's an installable PWA (`@vite-pwa/nuxt`): a web app manifest, icons in `public/`, and a service worker that caches the app shell. `/api` requests always go to the network.
-- `POST /api/session` checks the password and sets a sealed, httpOnly session cookie. `server/middleware/auth.js` guards every other `/api` route.
+- Sign-in is by emailed one-time code. `POST /api/session/code` emails a 6-digit code (valid 10 minutes, one per minute, 5 attempts, stored hashed). `POST /api/session` exchanges it for a sealed, httpOnly session cookie that lasts 30 days. `server/middleware/auth.js` guards every other `/api` route.
+- Storage is Nitro's `points` mount: Netlify Blobs in production, the filesystem in dev (`nuxt.config.js`).
+- Netlify Blobs uses strong consistency, so a code or balance saved in one request is read correctly in the next.
 - `GET /api/portfolio`, `POST /api/programs`, `PUT/DELETE /api/programs/:id`, `PUT /api/settings`, `POST /api/rewards`, `PUT/DELETE /api/rewards/:id`, `PUT /api/rewards/:id/earned`, `POST /api/redemptions` and `DELETE /api/redemptions/:id` read and write one JSON document per user at `users:<userId>:portfolio`.
 - Rewards and redemptions move points in and out of balances, and deleting one reverses only what the app added. A reward logged as "already earned" without adding to the balance never changes it.
 
 ## Valuation sources
 
 Published values live in `shared/programs.js` (`VALUATION_SOURCES` and `PROGRAM_PRESETS`), with each source's URL and the dates it was published and checked. Both sources update their numbers periodically: when refreshing, change the values and the dates together.
-- Storage is Nitro's `points` mount: Netlify Blobs in production, the filesystem in dev (`nuxt.config.js`).
 
-## Adding accounts later
+## Opening sign-ups
 
-Data is already keyed by user id (currently always `owner`). To go multi-user, replace the password check in `server/api/session.post.js` with real sign-up/sign-in and store the user's id in the session; the API and data layout stay the same. The first account can take over the `owner` data by mapping its id or copying the key.
+Only `NUXT_OWNER_EMAIL` can sign in today, and it opens the original `owner` data. Set `NUXT_ALLOW_SIGNUPS=true` to let anyone sign in with their email: each new address gets its own empty portfolio, keyed by a hash of the email. The sign-in form gives the same response for every address, so it can't be used to find out who has an account.

@@ -37,10 +37,18 @@ h1 em, h2 em { color: var(--ee-theme-accent-emphasis); font-family: var(--ee-the
 
   &__content { align-self: center; max-width: size(60); padding: size(7.5) size(0) size(15); }
   &__content h1 { margin: size(3) size(0); }
-  &__intro { margin-bottom: size(5); color: var(--ee-theme-text-secondary); line-height: 1.75; }
+  &__intro { margin-bottom: size(0); color: var(--ee-theme-text-secondary); line-height: 1.75; }
   &__form { display: flex; flex-direction: column; gap: size(3); align-items: start; }
   &__error { margin: size(0); color: var(--ee-theme-contrast); font-size: var(--ee-theme-font-size-supporting); }
+  &__form .form-field { align-self: stretch; max-width: size(50); }
+  &__code { font-size: var(--ee-theme-font-size-emphasis); letter-spacing: .4em; font-variant-numeric: tabular-nums; }
+  &__links { display: flex; flex-wrap: wrap; gap: size(1) size(3); }
+  &__link { padding: size(0); border: 0; border-bottom: 1px solid var(--ee-theme-border-link); background: none; color: var(--ee-theme-text-secondary); font: inherit; font-size: var(--ee-theme-font-size-supporting); cursor: pointer; }
+  &__link:hover:not(:disabled) { color: var(--ee-theme-contrast); }
+  &__link:disabled { cursor: default; opacity: .7; }
 }
+
+.settings__email { margin: size(0) size(0) size(2); color: var(--ee-theme-text-secondary); font-size: var(--ee-theme-font-size-supporting); }
 
 @media (max-width: 800px) {
   .shell { width: min(100% - 42px, 600px); }

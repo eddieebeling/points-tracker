@@ -17,7 +17,8 @@
 
     <section class="view__section" aria-labelledby="account-title">
       <h2 id="account-title" class="view__section-title">Account</h2>
-      <Button variant="secondary" @click="signOut">Sign out</Button>
+      <p v-if="email" class="settings__email">Signed in as {{ email }}</p>
+      <Button icon="→" @click="signOut">Sign out</Button>
     </section>
   </div>
 </template>
@@ -26,7 +27,7 @@
 useHead({ title: "Settings · Points" });
 const { portfolio, source, setSource } = usePortfolio();
 const { theme, setTheme } = useTheme();
-const { signOut } = useSession();
+const { email, signOut } = useSession();
 const savingSource = ref(false);
 
 const changeSource = async (next) => {
