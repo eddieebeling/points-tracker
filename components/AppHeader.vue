@@ -7,7 +7,7 @@
         <AppIcon name="settings" /><span class="app-header__button-label">Settings</span>
       </NuxtLink>
       <button v-else class="app-header__button" type="button" :aria-pressed="theme === 'light'" @click="toggleTheme">
-        <span aria-hidden="true">{{ theme === "dark" ? "☀" : "☾" }}</span>
+        <AppIcon :name="theme === 'dark' ? 'sun' : 'moon'" />
         <span>{{ theme === "dark" ? "Light" : "Dark" }}<span class="sr-only"> theme</span></span>
       </button>
     </div>

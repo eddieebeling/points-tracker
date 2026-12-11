@@ -33,7 +33,7 @@
     </FormField>
 
     <div class="program-form__actions">
-      <Button type="submit" :disabled="saving" icon="→">{{ program ? "Save changes" : "Add program" }}</Button>
+      <Button type="submit" :disabled="saving" :icon="ICONS.arrow">{{ program ? "Save changes" : "Add program" }}</Button>
       <Button v-if="program" variant="secondary" @click="$emit('cancel')">Cancel</Button>
     </div>
   </form>

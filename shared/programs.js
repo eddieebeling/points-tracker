@@ -7,7 +7,7 @@ export const VALUATION_SOURCES = {
     url: "https://thepointsguy.com/guide/monthly-valuations/",
     published: "2026-12-01",
     checked: "2026-12-11",
-    summary: "Award prices compared with cash prices for good redemptions. Generally the higher estimate.",
+    summary: "Editors compare award prices with cash prices for good redemptions.",
   },
   nerdwallet: {
     name: "NerdWallet",
@@ -15,7 +15,15 @@ export const VALUATION_SOURCES = {
     url: "https://www.nerdwallet.com/travel/learn/airline-miles-and-hotel-points-valuations",
     published: "2026-11-16",
     checked: "2026-12-11",
-    summary: "Real cash rates compared with award prices for typical bookings. Generally the more conservative estimate.",
+    summary: "Real cash rates compared with award prices for typical bookings.",
+  },
+  awardwallet: {
+    name: "AwardWallet",
+    label: "Values from member bookings",
+    url: "https://awardwallet.com/point-mile-values",
+    live: true,
+    attribution: "Point and mile values are calculated and managed by AwardWallet.",
+    summary: "Averages of real award bookings made by AwardWallet members, refreshed daily. Higher, because members tend to redeem for good value.",
   },
   custom: {
     name: "Custom",
@@ -25,23 +33,24 @@ export const VALUATION_SOURCES = {
 
 export const DEFAULT_SOURCE = "tpg";
 
+// AwardWallet values here are fallbacks (its data from 2026-12-11); live values replace them once fetched.
 // NerdWallet lists two values for Chase and Citi depending on the card held; the standard-card
 // value is used here and the premium-card value is noted.
 export const PROGRAM_PRESETS = [
-  { id: "amex-mr", name: "Amex Membership Rewards", category: "card", values: { tpg: 2.0, nerdwallet: 1.3 } },
-  { id: "chase-ur", name: "Chase Ultimate Rewards", category: "card", values: { tpg: 2.1, nerdwallet: 1.4 }, notes: { nerdwallet: "NerdWallet values these at 1.6¢ if you hold a Sapphire Reserve." } },
-  { id: "capital-one", name: "Capital One Miles", category: "card", values: { tpg: 1.85, nerdwallet: 1.3 } },
-  { id: "citi-ty", name: "Citi ThankYou Points", category: "card", values: { tpg: 1.95, nerdwallet: 1.3 }, notes: { nerdwallet: "NerdWallet values these at 1.9¢ with a Strata Elite or Strata Premier." } },
-  { id: "bilt", name: "Bilt Rewards", category: "card", values: { tpg: 2.2, nerdwallet: 1.8 } },
-  { id: "hyatt", name: "World of Hyatt", category: "hotel", values: { tpg: 1.65, nerdwallet: 1.6 } },
-  { id: "marriott", name: "Marriott Bonvoy", category: "hotel", values: { tpg: 0.7, nerdwallet: 0.7 } },
-  { id: "hilton", name: "Hilton Honors", category: "hotel", values: { tpg: 0.4, nerdwallet: 0.4 } },
-  { id: "ihg", name: "IHG One Rewards", category: "hotel", values: { tpg: 0.55, nerdwallet: 0.6 } },
-  { id: "american", name: "American AAdvantage", category: "airline", values: { tpg: 1.45, nerdwallet: 1.9 } },
-  { id: "delta", name: "Delta SkyMiles", category: "airline", values: { tpg: 1.2, nerdwallet: 1.0 } },
-  { id: "united", name: "United MileagePlus", category: "airline", values: { tpg: 1.2, nerdwallet: 1.2 } },
-  { id: "southwest", name: "Southwest Rapid Rewards", category: "airline", values: { tpg: 1.25, nerdwallet: 1.4 } },
-  { id: "atmos", name: "Alaska Atmos Rewards", category: "airline", values: { tpg: 1.6, nerdwallet: 1.8 } },
+  { id: "amex-mr", name: "Amex Membership Rewards", category: "card", values: { tpg: 2.0, nerdwallet: 1.3, awardwallet: 2.07 } },
+  { id: "chase-ur", name: "Chase Ultimate Rewards", category: "card", values: { tpg: 2.1, nerdwallet: 1.4, awardwallet: 2.14 }, notes: { nerdwallet: "NerdWallet values these at 1.6¢ if you hold a Sapphire Reserve." } },
+  { id: "capital-one", name: "Capital One Miles", category: "card", values: { tpg: 1.85, nerdwallet: 1.3, awardwallet: 2.11 } },
+  { id: "citi-ty", name: "Citi ThankYou Points", category: "card", values: { tpg: 1.95, nerdwallet: 1.3, awardwallet: 2.37 }, notes: { nerdwallet: "NerdWallet values these at 1.9¢ with a Strata Elite or Strata Premier." } },
+  { id: "bilt", name: "Bilt Rewards", category: "card", values: { tpg: 2.2, nerdwallet: 1.8, awardwallet: 2.17 } },
+  { id: "hyatt", name: "World of Hyatt", category: "hotel", values: { tpg: 1.65, nerdwallet: 1.6, awardwallet: 2.19 } },
+  { id: "marriott", name: "Marriott Bonvoy", category: "hotel", values: { tpg: 0.7, nerdwallet: 0.7, awardwallet: 0.93 } },
+  { id: "hilton", name: "Hilton Honors", category: "hotel", values: { tpg: 0.4, nerdwallet: 0.4, awardwallet: 0.62 } },
+  { id: "ihg", name: "IHG One Rewards", category: "hotel", values: { tpg: 0.55, nerdwallet: 0.6, awardwallet: 0.7 } },
+  { id: "american", name: "American AAdvantage", category: "airline", values: { tpg: 1.45, nerdwallet: 1.9, awardwallet: 2.56 } },
+  { id: "delta", name: "Delta SkyMiles", category: "airline", values: { tpg: 1.2, nerdwallet: 1.0, awardwallet: 1.43 } },
+  { id: "united", name: "United MileagePlus", category: "airline", values: { tpg: 1.2, nerdwallet: 1.2, awardwallet: 2.18 } },
+  { id: "southwest", name: "Southwest Rapid Rewards", category: "airline", values: { tpg: 1.25, nerdwallet: 1.4, awardwallet: 1.52 } },
+  { id: "atmos", name: "Alaska Atmos Rewards", category: "airline", values: { tpg: 1.6, nerdwallet: 1.8, awardwallet: 2.4 } },
 ];
 
 export const CATEGORIES = {
@@ -53,10 +62,15 @@ export const CATEGORIES = {
 
 export const presetById = (id) => PROGRAM_PRESETS.find((preset) => preset.id === id) || null;
 
+// Values fetched at runtime for live sources (AwardWallet), by preset id. They override the presets'
+// fallback values. Set on the server when values are fetched and in the browser when the portfolio loads.
+const liveValues = {};
+export const setLiveValues = (source, values) => { liveValues[source] = values || {}; };
+
 // The value used for a program under the chosen source. Programs without a preset, or a source
 // without a value for them, fall back to the program's own value.
 export const valuationFor = (program, source = DEFAULT_SOURCE) => {
-  const sourced = source !== "custom" ? presetById(program.presetId)?.values[source] : undefined;
+  const sourced = source !== "custom" ? (liveValues[source]?.[program.presetId] ?? presetById(program.presetId)?.values[source]) : undefined;
   return sourced === undefined ? { centsPerPoint: program.centsPerPoint, source: "custom" } : { centsPerPoint: sourced, source };
 };
 

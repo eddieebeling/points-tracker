@@ -1,3 +1,5 @@
+import { setLiveValues } from "#shared/programs.js";
+
 export const usePortfolio = () => {
   const portfolio = useState("portfolio", () => null);
   const error = useState("portfolio-error", () => "");
@@ -6,7 +8,10 @@ export const usePortfolio = () => {
   const run = async (request) => {
     error.value = "";
     try {
-      portfolio.value = await request();
+      const next = await request();
+      // Live valuations (AwardWallet) arrive with every response; load them before views recompute.
+      if (next?.valuations) setLiveValues("awardwallet", next.valuations.awardwallet?.values);
+      portfolio.value = next;
       return portfolio.value;
     } catch (caught) {
       if (caught?.statusCode === 401) {
@@ -29,11 +34,13 @@ export const usePortfolio = () => {
   };
 
   const source = computed(() => portfolio.value?.settings?.valuationSource || "tpg");
+  const valuations = computed(() => portfolio.value?.valuations || {});
 
   return {
     portfolio,
     error,
     source,
+    valuations,
     load,
     ensureLoaded,
     addProgram: (program) => run(() => $fetch("/api/programs", { method: "POST", body: program })),

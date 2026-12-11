@@ -49,6 +49,8 @@ Sign in with the owner email. Without a Resend key, the 6-digit code is printed 
 
 Published values live in `shared/programs.js` (`VALUATION_SOURCES` and `PROGRAM_PRESETS`), with each source's URL and the dates it was published and checked. Both sources update their numbers periodically: when refreshing, change the values and the dates together.
 
+AwardWallet is a live source: `server/utils/awardwallet.js` fetches its public endpoint (`https://loyalty.awardwallet.com/v1/point-mile-values/list`) on demand, at most once a day, and caches the result in storage under `valuations:awardwallet`. A stale request waits up to 3 seconds for the refresh, sending the cached ETag, and otherwise uses the cached values; if nothing was ever fetched, the fallback values in `PROGRAM_PRESETS` apply. AwardWallet's terms require the line "Point and mile values are calculated and managed by AwardWallet." and a link to https://awardwallet.com/point-mile-values wherever its values are shown; the app does this in Settings, the overview and the programs list.
+
 ## Opening sign-ups
 
 Only `NUXT_OWNER_EMAIL` can sign in today, and it opens the original `owner` data. Set `NUXT_ALLOW_SIGNUPS=true` to let anyone sign in with their email: each new address gets its own empty portfolio, keyed by a hash of the email. The sign-in form gives the same response for every address, so it can't be used to find out who has an account.
