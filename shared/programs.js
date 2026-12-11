@@ -1,0 +1,113 @@
+// Published valuations in cents per point. The user picks a source in settings; "custom" uses
+// each program's own value. When refreshing a source, update its values and its dates together.
+export const VALUATION_SOURCES = {
+  tpg: {
+    name: "The Points Guy",
+    label: "December 2026 valuations",
+    url: "https://thepointsguy.com/guide/monthly-valuations/",
+    published: "2026-12-01",
+    checked: "2026-12-11",
+    summary: "Award prices compared with cash prices for good redemptions. Generally the higher estimate.",
+  },
+  nerdwallet: {
+    name: "NerdWallet",
+    label: "November 2026 valuations",
+    url: "https://www.nerdwallet.com/travel/learn/airline-miles-and-hotel-points-valuations",
+    published: "2026-11-16",
+    checked: "2026-12-11",
+    summary: "Real cash rates compared with award prices for typical bookings. Generally the more conservative estimate.",
+  },
+  custom: {
+    name: "Custom",
+    summary: "Your own value per point for every program, based on how you actually redeem.",
+  },
+};
+
+export const DEFAULT_SOURCE = "tpg";
+
+// NerdWallet lists two values for Chase and Citi depending on the card held; the standard-card
+// value is used here and the premium-card value is noted.
+export const PROGRAM_PRESETS = [
+  { id: "amex-mr", name: "Amex Membership Rewards", category: "card", values: { tpg: 2.0, nerdwallet: 1.3 } },
+  { id: "chase-ur", name: "Chase Ultimate Rewards", category: "card", values: { tpg: 2.1, nerdwallet: 1.4 }, notes: { nerdwallet: "NerdWallet values these at 1.6¢ if you hold a Sapphire Reserve." } },
+  { id: "capital-one", name: "Capital One Miles", category: "card", values: { tpg: 1.85, nerdwallet: 1.3 } },
+  { id: "citi-ty", name: "Citi ThankYou Points", category: "card", values: { tpg: 1.95, nerdwallet: 1.3 }, notes: { nerdwallet: "NerdWallet values these at 1.9¢ with a Strata Elite or Strata Premier." } },
+  { id: "bilt", name: "Bilt Rewards", category: "card", values: { tpg: 2.2, nerdwallet: 1.8 } },
+  { id: "hyatt", name: "World of Hyatt", category: "hotel", values: { tpg: 1.65, nerdwallet: 1.6 } },
+  { id: "marriott", name: "Marriott Bonvoy", category: "hotel", values: { tpg: 0.7, nerdwallet: 0.7 } },
+  { id: "hilton", name: "Hilton Honors", category: "hotel", values: { tpg: 0.4, nerdwallet: 0.4 } },
+  { id: "ihg", name: "IHG One Rewards", category: "hotel", values: { tpg: 0.55, nerdwallet: 0.6 } },
+  { id: "american", name: "American AAdvantage", category: "airline", values: { tpg: 1.45, nerdwallet: 1.9 } },
+  { id: "delta", name: "Delta SkyMiles", category: "airline", values: { tpg: 1.2, nerdwallet: 1.0 } },
+  { id: "united", name: "United MileagePlus", category: "airline", values: { tpg: 1.2, nerdwallet: 1.2 } },
+  { id: "southwest", name: "Southwest Rapid Rewards", category: "airline", values: { tpg: 1.25, nerdwallet: 1.4 } },
+  { id: "atmos", name: "Alaska Atmos Rewards", category: "airline", values: { tpg: 1.6, nerdwallet: 1.8 } },
+];
+
+export const CATEGORIES = {
+  card: "Credit card",
+  airline: "Airline",
+  hotel: "Hotel",
+  other: "Other",
+};
+
+export const presetById = (id) => PROGRAM_PRESETS.find((preset) => preset.id === id) || null;
+
+// The value used for a program under the chosen source. Programs without a preset, or a source
+// without a value for them, fall back to the program's own value.
+export const valuationFor = (program, source = DEFAULT_SOURCE) => {
+  const sourced = source !== "custom" ? presetById(program.presetId)?.values[source] : undefined;
+  return sourced === undefined ? { centsPerPoint: program.centsPerPoint, source: "custom" } : { centsPerPoint: sourced, source };
+};
+
+export const programValue = (program, source) => (program.balance * valuationFor(program, source).centsPerPoint) / 100;
+
+export const totalValue = (programs, source) => programs.reduce((sum, program) => sum + programValue(program, source), 0);
+
+// Value of a reward or redemption's points at the chosen source, using its program when it still exists.
+export const pointsValue = (pointsAmount, programs, programId, source) => {
+  const program = programs.find((item) => item.id === programId);
+  return program ? programValue({ ...program, balance: pointsAmount }, source) : 0;
+};
+
+export const redemptionSavings = (redemption) => Math.max(0, redemption.cashPrice - redemption.feesPaid);
+
+// Cents per point actually achieved: (cash price − taxes paid) ÷ points.
+export const redemptionCentsPerPoint = (redemption) => (redemption.points ? (redemptionSavings(redemption) / redemption.points) * 100 : 0);
+
+export const yearInReview = (portfolio, year, source) => {
+  const inYear = (date) => typeof date === "string" && date.startsWith(String(year));
+  const earned = portfolio.rewards.filter((reward) => inYear(reward.earnedAt));
+  const redeemed = portfolio.redemptions.filter((redemption) => inYear(redemption.date));
+
+  const byProgram = {};
+  for (const reward of earned) {
+    const entry = (byProgram[reward.programId] ||= { programId: reward.programId, name: reward.programName, points: 0, value: 0, rewards: 0 });
+    entry.points += reward.points;
+    entry.value += pointsValue(reward.points, portfolio.programs, reward.programId, source);
+    entry.rewards += 1;
+  }
+
+  const pointsRedeemed = redeemed.reduce((sum, item) => sum + item.points, 0);
+  const cashSaved = redeemed.reduce((sum, item) => sum + redemptionSavings(item), 0);
+
+  return {
+    year,
+    rewardsEarned: earned.length,
+    pointsEarned: earned.reduce((sum, reward) => sum + reward.points, 0),
+    valueEarned: Object.values(byProgram).reduce((sum, entry) => sum + entry.value, 0),
+    programs: Object.values(byProgram).sort((a, b) => b.value - a.value),
+    redemptions: [...redeemed].sort((a, b) => b.date.localeCompare(a.date)),
+    pointsRedeemed,
+    cashSaved,
+    averageCentsPerPoint: pointsRedeemed ? (cashSaved / pointsRedeemed) * 100 : 0,
+    bestRedemption: [...redeemed].sort((a, b) => redemptionCentsPerPoint(b) - redemptionCentsPerPoint(a))[0] || null,
+  };
+};
+
+export const reviewYears = (portfolio) => {
+  const years = new Set([new Date().getUTCFullYear()]);
+  for (const reward of portfolio.rewards) if (reward.earnedAt) years.add(Number(reward.earnedAt.slice(0, 4)));
+  for (const redemption of portfolio.redemptions) years.add(Number(redemption.date.slice(0, 4)));
+  return [...years].sort((a, b) => b - a);
+};

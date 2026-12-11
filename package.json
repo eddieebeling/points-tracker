@@ -1,0 +1,24 @@
+{
+  "name": "points-tracker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "tokens": "node build.js",
+    "dev": "npm run tokens && nuxt dev",
+    "build": "npm run tokens && nuxt build",
+    "preview": "nuxt preview"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^10.0.0",
+    "nuxt": "^3.19.0",
+    "vue": "^3.5.0"
+  },
+  "devDependencies": {
+    "sass": "^1.90.0",
+    "style-dictionary": "^5.0.0"
+  }
+}
