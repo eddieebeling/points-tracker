@@ -51,7 +51,7 @@
     </div>
 
     <div class="entry-form__actions">
-      <Button type="submit" :disabled="saving" icon="→">{{ reward ? "Save reward" : "Add reward" }}</Button>
+      <Button type="submit" :disabled="saving" :icon="ICONS.arrow">{{ reward ? "Save reward" : "Add reward" }}</Button>
       <Button variant="secondary" @click="$emit('cancel')">Cancel</Button>
     </div>
   </form>

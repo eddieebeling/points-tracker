@@ -11,7 +11,7 @@
           <input ref="emailInput" v-model="email" class="form-field__control" type="email" autocomplete="email" inputmode="email" required>
         </FormField>
         <p v-if="error" class="login__error" role="alert">{{ error }}</p>
-        <Button type="submit" :disabled="pending" icon="→">Email me a code</Button>
+        <Button type="submit" :disabled="pending" :icon="ICONS.arrow">Email me a code</Button>
       </form>
 
       <form v-else class="login__form" @submit.prevent="verify">
@@ -20,7 +20,7 @@
           <input ref="codeInput" v-model="code" class="form-field__control login__code" type="text" autocomplete="one-time-code" inputmode="numeric" pattern="\d{6}" maxlength="6" required>
         </FormField>
         <p v-if="error" class="login__error" role="alert">{{ error }}</p>
-        <Button type="submit" :disabled="pending || code.length !== 6" icon="→">Sign in</Button>
+        <Button type="submit" :disabled="pending || code.length !== 6" :icon="ICONS.arrow">Sign in</Button>
         <div class="login__links">
           <button class="login__link" type="button" :disabled="cooldown > 0 || pending" @click="sendCode">{{ cooldown > 0 ? `Send a new code in ${cooldown}s` : "Send a new code" }}</button>
           <button class="login__link" type="button" @click="useDifferentEmail">Use a different email</button>

@@ -7,6 +7,7 @@
       <slot />
     </main>
     <AppNav class="app-shell__tabs" />
+    <InstallDialog />
   </div>
 </template>
 

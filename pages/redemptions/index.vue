@@ -1,7 +1,7 @@
 <template>
   <div v-if="portfolio" class="view">
     <PageHeader eyebrow="Booked with points" title="Redemptions">
-      <template #actions><Button v-if="portfolio.programs.length" :to="'/redemptions/new'" icon="+">Log redemption</Button></template>
+      <template #actions><Button v-if="portfolio.programs.length" :to="'/redemptions/new'" :icon="ICONS.arrow">Log redemption</Button></template>
       Points you've used for travel, and how much cash they saved you. Logging one takes the points out of that program's balance.
     </PageHeader>
     <RedemptionList v-if="portfolio.redemptions.length" :redemptions="portfolio.redemptions" @remove="remove" />

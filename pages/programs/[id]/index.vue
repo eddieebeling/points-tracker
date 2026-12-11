@@ -3,7 +3,7 @@
     <template v-if="program">
       <PageHeader :eyebrow="CATEGORIES[program.category]" :title="program.name" :back="{ to: '/programs', label: 'Programs' }">
         <template #actions>
-          <Button :to="`/programs/${program.id}/edit`" variant="secondary">Edit</Button>
+          <TextLink :to="`/programs/${program.id}/edit`" :icon="ICONS.arrow">Edit program</TextLink>
         </template>
         <template v-if="program.notes">{{ program.notes }}</template>
       </PageHeader>
@@ -27,8 +27,8 @@
       <MemberNumber v-if="program.memberNumber" :value="program.memberNumber" />
 
       <div class="quick-actions">
-        <Button :to="`/rewards/new?program=${program.id}`" variant="secondary">Add reward</Button>
-        <Button :to="`/redemptions/new?program=${program.id}`" variant="secondary">Log redemption</Button>
+        <Button :to="`/rewards/new?program=${program.id}`" :icon="ICONS.arrow">Add reward</Button>
+        <TextLink :to="`/redemptions/new?program=${program.id}`" :icon="ICONS.arrow">Log redemption</TextLink>
       </div>
 
       <section class="view__section" aria-labelledby="program-rewards-title">

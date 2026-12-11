@@ -19,7 +19,7 @@
         </div>
         <p v-if="form.cashPrice" class="entry-form__preview">You saved {{ format.money(Math.max(0, (form.cashPrice || 0) - (form.feesPaid || 0))) }}.</p>
         <div class="entry-form__actions">
-          <Button type="submit" :disabled="saving" icon="→">Mark as used</Button>
+          <Button type="submit" :disabled="saving" :icon="ICONS.arrow">Mark as used</Button>
           <Button variant="secondary" :to="back.to">Cancel</Button>
         </div>
       </form>

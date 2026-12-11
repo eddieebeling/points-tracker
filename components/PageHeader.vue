@@ -42,7 +42,7 @@ defineProps({
   &__titles .section-label { margin: size(0); }
   &__title { margin: size(1.5) size(0) size(0); font-size: var(--ee-theme-font-size-display-section); line-height: .98; letter-spacing: -.07em; }
   &__title:focus { outline: none; }
-  &__actions { display: flex; flex-wrap: wrap; gap: size(1.5); }
+  &__actions { display: flex; flex-wrap: wrap; align-items: center; gap: size(2) size(3.5); }
   &__intro { max-width: size(80); margin: size(2.5) size(0) size(0); color: var(--ee-theme-text-secondary); font-size: var(--ee-theme-font-size-supporting); line-height: 1.75; }
 
   @media (max-width: 800px) {

@@ -8,7 +8,9 @@ Points tracker: Nuxt 3 + Vue 3, JavaScript only (no TypeScript), deployed to Net
 - BEM class names; reusable components own their styles in their SFC. Page/section styles live in `assets/css/main.scss`.
 - Use `--ee-theme-*` semantic custom properties and the `size($value)` helper (`size(2)` = `1rem`) from `assets/css/_functions.scss`.
 - Theme values live in `tokens/dark.json` and `tokens/light.json`; run `npm run tokens` after changes. Never edit `assets/css/_tokens-*.scss` directly.
-- `tokens/`, `build.js`, `_functions.scss`, `Button.vue`, `TextLink.vue`, `NavLink.vue` are copies from `../eddieebeling`. Keep them in sync; additions here (Button `secondary` variant and `to` prop, TextLink trailing-space fix, NavLink NuxtLink support, `FormField.vue`) are candidates to upstream.
+- `tokens/`, `build.js`, `_functions.scss`, `Button.vue`, `TextLink.vue`, `NavLink.vue` are copies from `../eddieebeling`. Keep them in sync; additions here (Button `secondary` variant and `to` prop, TextLink trailing-space fix and `to` prop, NavLink NuxtLink support, `FormField.vue`) are candidates to upstream.
+- Pass Button/TextLink icons from `ICONS` (`utils/icons.js`); arrows carry U+FE0E so iOS doesn't draw them as emoji, matching the portfolio's `content/portfolio.md`.
+- Action rows follow the portfolio's `.hero__actions` pattern: one primary `Button`, then `TextLink`s. Keep the `secondary` Button for Cancel/Delete in forms and lists.
 
 ## App structure
 
@@ -21,6 +23,7 @@ Points tracker: Nuxt 3 + Vue 3, JavaScript only (no TypeScript), deployed to Net
 
 - Shared logic (presets, value math) lives in `shared/programs.js`; import it as `#shared/programs.js`.
 - All stored data is keyed by user id (`users:<id>:portfolio`) so accounts can be added without a migration.
+- Live valuations (AwardWallet) are global, not per user: cached under `valuations:awardwallet`, attached to every portfolio response as `valuations`, never stored in a portfolio. Load them with `getAwardWalletValues()` on the server and `setLiveValues()` in the browser before computing values. Keep AwardWallet's attribution line and link wherever its values appear.
 - Never commit `.env` or `.data/`.
 
 ## Validation

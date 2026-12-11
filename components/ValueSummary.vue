@@ -24,6 +24,9 @@
         <dd :class="{ 'value-summary__up': change.amount > 0 }">{{ change.amount >= 0 ? "+" : "−" }}{{ format.money(Math.abs(change.amount)) }}</dd>
       </div>
     </dl>
+    <p v-if="attribution" class="value-summary__attribution">
+      {{ attribution }} <a :href="VALUATION_SOURCES[source].url" target="_blank" rel="noreferrer">See AwardWallet's values</a>
+    </p>
   </section>
 </template>
 
@@ -59,6 +62,8 @@ const nights = computed(() => {
   return { count: available.length, value: certificatesValue(available, props.programs, props.source) };
 });
 const total = computed(() => totalValue(props.programs, props.source) + nights.value.value);
+// AwardWallet's terms ask for this line and a link wherever its values are used.
+const attribution = computed(() => VALUATION_SOURCES[props.source]?.attribution || "");
 const sourceName = computed(() => (props.source === "custom" ? "your values" : VALUATION_SOURCES[props.source].name));
 const pending = computed(() => {
   const open = props.rewards.filter((reward) => !reward.earnedAt);
@@ -85,6 +90,8 @@ const change = computed(() => {
   &__stat dt { color: var(--ee-theme-text-secondary); font-size: var(--ee-theme-font-size-label); letter-spacing: .14em; text-transform: uppercase; }
   &__stat dd { margin: size(0); font-size: var(--ee-theme-font-size-emphasis); }
   &__up { color: var(--ee-theme-contrast); }
+  &__attribution { margin: size(4) size(0) size(0); color: var(--ee-theme-text-note); font-size: var(--ee-theme-font-size-meta); }
+  &__attribution a { color: var(--ee-theme-text-secondary); text-decoration: underline; text-underline-offset: 3px; }
   &__note { color: var(--ee-theme-text-secondary); font-size: var(--ee-theme-font-size-supporting); }
 }
 </style>

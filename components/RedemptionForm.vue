@@ -26,7 +26,7 @@
     </div>
     <p v-if="preview" class="entry-form__preview">You saved {{ format.money(preview.saved) }}, or {{ format.cents(preview.cents) }} per point.</p>
     <div class="entry-form__actions">
-      <Button type="submit" :disabled="saving" icon="→">Log redemption</Button>
+      <Button type="submit" :disabled="saving" :icon="ICONS.arrow">Log redemption</Button>
       <Button variant="secondary" @click="$emit('cancel')">Cancel</Button>
     </div>
   </form>

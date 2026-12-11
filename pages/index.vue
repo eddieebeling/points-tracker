@@ -3,9 +3,12 @@
     <ValueSummary :programs="portfolio.programs" :rewards="portfolio.rewards" :certificates="portfolio.certificates" :history="portfolio.history" :source="source" />
 
     <div class="quick-actions">
-      <Button :to="'/programs/new'" variant="secondary">Add program</Button>
-      <Button v-if="portfolio.programs.length" :to="'/rewards/new'" variant="secondary">Add reward</Button>
-      <Button v-if="portfolio.programs.length" :to="'/redemptions/new'" variant="secondary">Log redemption</Button>
+      <template v-if="portfolio.programs.length">
+        <Button to="/rewards/new" :icon="ICONS.arrow">Add reward</Button>
+        <TextLink to="/redemptions/new" :icon="ICONS.arrow">Log redemption</TextLink>
+        <TextLink to="/programs/new" :icon="ICONS.arrow">Add program</TextLink>
+      </template>
+      <Button v-else to="/programs/new" :icon="ICONS.arrow">Add program</Button>
     </div>
 
     <section class="view__section" aria-labelledby="up-next-title">

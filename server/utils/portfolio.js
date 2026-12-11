@@ -15,9 +15,10 @@ export const readPortfolio = async (userId) => {
   const base = emptyPortfolio();
   if (!stored) return base;
 
+  const { valuations: _ignored, ...rest } = stored;
   return {
     ...base,
-    ...stored,
+    ...rest,
     version: base.version,
     settings: { ...base.settings, ...stored.settings },
     programs: (stored.programs || []).map(withPresetId),
@@ -26,7 +27,9 @@ export const readPortfolio = async (userId) => {
   };
 };
 
-export const writePortfolio = async (userId, portfolio) => {
+// Responses carry the current live valuations alongside the portfolio; they're never stored with it.
+export const writePortfolio = async (userId, { valuations: _ignored, ...portfolio }) => {
+  const awardwallet = await getAwardWalletValues();
   const now = new Date();
   const today = now.toISOString().slice(0, 10);
   const source = portfolio.settings.valuationSource;
@@ -38,7 +41,7 @@ export const writePortfolio = async (userId, portfolio) => {
 
   const next = { ...portfolio, history: history.slice(-HISTORY_LIMIT), updatedAt: now.toISOString() };
   await useStorage("points").setItem(keyFor(userId), next);
-  return next;
+  return { ...next, valuations: { awardwallet } };
 };
 
 export const parseProgram = (body) => {

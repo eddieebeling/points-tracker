@@ -125,7 +125,8 @@ h1 em, h2 em { color: var(--ee-theme-accent-emphasis); font-family: var(--ee-the
   }
 }
 
-.quick-actions { display: flex; flex-wrap: wrap; gap: size(1.5); margin-top: size(4); }
+// Mirrors the portfolio's .hero__actions: one primary Button, then TextLinks.
+.quick-actions { display: flex; flex-wrap: wrap; align-items: center; gap: size(2) size(3.5); margin-top: size(4); }
 
 .segmented {
   display: inline-flex;
@@ -142,6 +143,11 @@ h1 em, h2 em { color: var(--ee-theme-accent-emphasis); font-family: var(--ee-the
     cursor: pointer;
     transition: color .2s ease, background .2s ease;
 
+    display: inline-flex;
+    align-items: center;
+    gap: size(1);
+
+    .app-icon { width: 16px; height: 16px; }
     & + & { border-left: 1px solid var(--ee-theme-border-subtle); }
     &:hover { color: var(--ee-theme-contrast); }
     &--active { background: var(--ee-theme-surface-raised); color: var(--ee-theme-text-primary); }

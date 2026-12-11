@@ -1,7 +1,7 @@
 <template>
   <div v-if="portfolio" class="view">
     <PageHeader eyebrow="Checklist" title="Rewards">
-      <template #actions><Button v-if="portfolio.programs.length" :to="'/rewards/new'" icon="+">Add reward</Button></template>
+      <template #actions><Button v-if="portfolio.programs.length" :to="'/rewards/new'" :icon="ICONS.arrow">Add reward</Button></template>
       Bonuses and offers you're working toward. Check one off when you earn it and its points are added to that program's balance.
     </PageHeader>
 

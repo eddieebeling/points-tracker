@@ -1,7 +1,7 @@
 <template>
   <ul class="certificate-list">
     <li v-for="certificate in sorted" :key="certificate.id" class="certificate-list__item" :class="`certificate-list__item--${certificateStatus(certificate)}`">
-      <span class="certificate-list__icon" aria-hidden="true">☾</span>
+      <span class="certificate-list__icon" aria-hidden="true"><AppIcon name="moon" /></span>
       <div class="certificate-list__body">
         <p class="certificate-list__title">{{ certificate.title }}</p>
         <p class="certificate-list__meta">
@@ -75,6 +75,7 @@ const statusLabel = (certificate) => {
   list-style: none;
 
   &__item { display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: size(3); padding: size(2.5) size(0); border-top: 1px solid var(--ee-theme-border-subtle); }
+  &__icon .app-icon { width: 14px; height: 14px; }
   &__icon { display: grid; place-items: center; width: 28px; height: 28px; border: 1px solid var(--ee-theme-accent-emphasis); border-radius: 50%; color: var(--ee-theme-accent-emphasis); font-size: var(--ee-theme-font-size-supporting); }
   &__body p { margin: size(0); }
   &__title { font-size: var(--ee-theme-font-size-body); }
