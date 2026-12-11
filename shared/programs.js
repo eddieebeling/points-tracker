@@ -70,6 +70,23 @@ export const pointsValue = (pointsAmount, programs, programId, source) => {
   return program ? programValue({ ...program, balance: pointsAmount }, source) : 0;
 };
 
+const todayIso = () => new Date().toISOString().slice(0, 10);
+
+export const certificateStatus = (certificate) => {
+  if (certificate.usedAt) return "used";
+  if (certificate.expiresAt && certificate.expiresAt < todayIso()) return "expired";
+  return "available";
+};
+
+// An available free night is valued at its point cap; without a cap it isn't counted.
+export const certificateValue = (certificate, programs, source) =>
+  certificateStatus(certificate) === "available" && certificate.pointCap ? pointsValue(certificate.pointCap, programs, certificate.programId, source) : 0;
+
+export const certificatesValue = (certificates, programs, source) => certificates.reduce((sum, item) => sum + certificateValue(item, programs, source), 0);
+
+// Points balances plus available free nights.
+export const portfolioValue = (portfolio, source) => totalValue(portfolio.programs, source) + certificatesValue(portfolio.certificates || [], portfolio.programs, source);
+
 export const redemptionSavings = (redemption) => Math.max(0, redemption.cashPrice - redemption.feesPaid);
 
 // Cents per point actually achieved: (cash price − taxes paid) ÷ points.
@@ -82,25 +99,40 @@ export const yearInReview = (portfolio, year, source) => {
 
   const byProgram = {};
   for (const reward of earned) {
-    const entry = (byProgram[reward.programId] ||= { programId: reward.programId, name: reward.programName, points: 0, value: 0, rewards: 0 });
-    entry.points += reward.points;
-    entry.value += pointsValue(reward.points, portfolio.programs, reward.programId, source);
+    const entry = (byProgram[reward.programId] ||= { programId: reward.programId, name: reward.programName, points: 0, nights: 0, value: 0, rewards: 0 });
     entry.rewards += 1;
+    if (reward.kind === "certificate") {
+      // A free night counts toward value earned at its point cap.
+      entry.nights += 1;
+      entry.value += reward.pointCap ? pointsValue(reward.pointCap, portfolio.programs, reward.programId, source) : 0;
+    } else {
+      entry.points += reward.points;
+      entry.value += pointsValue(reward.points, portfolio.programs, reward.programId, source);
+    }
   }
 
+  const certificates = portfolio.certificates || [];
+  const nightsEarned = certificates.filter((item) => inYear(item.earnedAt));
+  const nightsUsed = certificates.filter((item) => inYear(item.usedAt)).sort((a, b) => b.usedAt.localeCompare(a.usedAt));
+
   const pointsRedeemed = redeemed.reduce((sum, item) => sum + item.points, 0);
-  const cashSaved = redeemed.reduce((sum, item) => sum + redemptionSavings(item), 0);
+  const pointsSaved = redeemed.reduce((sum, item) => sum + redemptionSavings(item), 0);
+  const nightsSaved = nightsUsed.reduce((sum, item) => sum + redemptionSavings(item), 0);
 
   return {
     year,
     rewardsEarned: earned.length,
+    nightsEarned: nightsEarned.length,
+    nightsUsed,
+    nightsSaved,
     pointsEarned: earned.reduce((sum, reward) => sum + reward.points, 0),
     valueEarned: Object.values(byProgram).reduce((sum, entry) => sum + entry.value, 0),
     programs: Object.values(byProgram).sort((a, b) => b.value - a.value),
     redemptions: [...redeemed].sort((a, b) => b.date.localeCompare(a.date)),
     pointsRedeemed,
-    cashSaved,
-    averageCentsPerPoint: pointsRedeemed ? (cashSaved / pointsRedeemed) * 100 : 0,
+    // Cash saved counts points redemptions and free-night stays; value per point uses points redemptions only.
+    cashSaved: pointsSaved + nightsSaved,
+    averageCentsPerPoint: pointsRedeemed ? (pointsSaved / pointsRedeemed) * 100 : 0,
     bestRedemption: [...redeemed].sort((a, b) => redemptionCentsPerPoint(b) - redemptionCentsPerPoint(a))[0] || null,
   };
 };
@@ -109,5 +141,6 @@ export const reviewYears = (portfolio) => {
   const years = new Set([new Date().getUTCFullYear()]);
   for (const reward of portfolio.rewards) if (reward.earnedAt) years.add(Number(reward.earnedAt.slice(0, 4)));
   for (const redemption of portfolio.redemptions) years.add(Number(redemption.date.slice(0, 4)));
+  for (const certificate of portfolio.certificates || []) if (certificate.usedAt) years.add(Number(certificate.usedAt.slice(0, 4)));
   return [...years].sort((a, b) => b - a);
 };

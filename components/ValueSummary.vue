@@ -11,6 +11,10 @@
         <dt>Total points</dt>
         <dd>{{ format.points(totalPoints) }}</dd>
       </div>
+      <div v-if="nights.count" class="value-summary__stat">
+        <dt>Free nights</dt>
+        <dd>{{ format.money(nights.value) }} <span class="value-summary__note">({{ nights.count }})</span></dd>
+      </div>
       <div v-if="pending.count" class="value-summary__stat">
         <dt>Rewards in progress</dt>
         <dd>{{ format.money(pending.value) }} <span class="value-summary__note">({{ pending.count }})</span></dd>
@@ -24,7 +28,7 @@
 </template>
 
 <script setup>
-import { VALUATION_SOURCES, pointsValue, totalValue } from "#shared/programs.js";
+import { VALUATION_SOURCES, certificateStatus, certificatesValue, pointsValue, totalValue } from "#shared/programs.js";
 
 const props = defineProps({
   programs: {
@@ -32,6 +36,10 @@ const props = defineProps({
     required: true,
   },
   rewards: {
+    type: Array,
+    default: () => [],
+  },
+  certificates: {
     type: Array,
     default: () => [],
   },
@@ -46,11 +54,16 @@ const props = defineProps({
 });
 
 const format = useFormat();
-const total = computed(() => totalValue(props.programs, props.source));
+const nights = computed(() => {
+  const available = props.certificates.filter((item) => certificateStatus(item) === "available");
+  return { count: available.length, value: certificatesValue(available, props.programs, props.source) };
+});
+const total = computed(() => totalValue(props.programs, props.source) + nights.value.value);
 const sourceName = computed(() => (props.source === "custom" ? "your values" : VALUATION_SOURCES[props.source].name));
 const pending = computed(() => {
   const open = props.rewards.filter((reward) => !reward.earnedAt);
-  return { count: open.length, value: open.reduce((sum, reward) => sum + pointsValue(reward.points, props.programs, reward.programId, props.source), 0) };
+  const rewardPoints = (reward) => (reward.kind === "certificate" ? reward.pointCap || 0 : reward.points);
+  return { count: open.length, value: open.reduce((sum, reward) => sum + pointsValue(rewardPoints(reward), props.programs, reward.programId, props.source), 0) };
 });
 const totalPoints = computed(() => props.programs.reduce((sum, program) => sum + program.balance, 0));
 

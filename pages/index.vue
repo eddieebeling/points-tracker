@@ -1,6 +1,6 @@
 <template>
   <div v-if="portfolio" class="view">
-    <ValueSummary :programs="portfolio.programs" :rewards="portfolio.rewards" :history="portfolio.history" :source="source" />
+    <ValueSummary :programs="portfolio.programs" :rewards="portfolio.rewards" :certificates="portfolio.certificates" :history="portfolio.history" :source="source" />
 
     <div class="quick-actions">
       <Button :to="'/programs/new'" variant="secondary">Add program</Button>
@@ -17,6 +17,11 @@
       <p v-else class="view__empty">No rewards in progress. <NuxtLink class="view__inline-link" to="/rewards/new">Add one you're working toward</NuxtLink>.</p>
     </section>
 
+    <section v-if="availableNights.length" class="view__section" aria-labelledby="free-nights-title">
+      <h2 id="free-nights-title" class="view__section-title">Free nights to use</h2>
+      <CertificateList :certificates="availableNights" :programs="portfolio.programs" :source="source" />
+    </section>
+
     <section class="view__section" aria-labelledby="top-programs-title">
       <div class="view__section-head">
         <h2 id="top-programs-title" class="view__section-title">Your programs</h2>
@@ -29,11 +34,14 @@
 </template>
 
 <script setup>
+import { certificateStatus } from "#shared/programs.js";
+
 useHead({ title: "Overview · Points" });
 
 const { portfolio, source, setRewardEarned } = usePortfolio();
 const pending = computed(() => (portfolio.value?.rewards || []).filter((reward) => !reward.earnedAt).sort((a, b) => (a.dueDate || "9999").localeCompare(b.dueDate || "9999")));
 const busyId = ref("");
+const availableNights = computed(() => (portfolio.value?.certificates || []).filter((item) => certificateStatus(item) === "available"));
 
 const toggle = async (reward, earned) => {
   busyId.value = reward.id;

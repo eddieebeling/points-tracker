@@ -35,6 +35,11 @@
         <p v-else class="view__empty">No rewards for this program yet.</p>
       </section>
 
+      <section v-if="certificates.length" class="view__section" aria-labelledby="program-nights-title">
+        <h2 id="program-nights-title" class="view__section-title">Free nights</h2>
+        <CertificateList :certificates="certificates" :programs="portfolio.programs" :source="source" :show-program="false" :busy-id="busyId" @unuse="unuse" />
+      </section>
+
       <section class="view__section" aria-labelledby="program-redemptions-title">
         <h2 id="program-redemptions-title" class="view__section-title">Redemptions</h2>
         <RedemptionList v-if="redemptions.length" :redemptions="redemptions" :removable="false" />
@@ -49,7 +54,7 @@
 import { CATEGORIES, VALUATION_SOURCES, programValue, valuationFor } from "#shared/programs.js";
 
 const route = useRoute();
-const { portfolio, source, setRewardEarned } = usePortfolio();
+const { portfolio, source, setRewardEarned, unuseCertificate } = usePortfolio();
 const format = useFormat();
 const busyId = ref("");
 
@@ -57,8 +62,15 @@ const program = computed(() => portfolio.value?.programs.find((item) => item.id 
 const valuation = computed(() => valuationFor(program.value, source.value));
 const rewards = computed(() => portfolio.value.rewards.filter((reward) => reward.programId === route.params.id).sort((a, b) => Number(Boolean(a.earnedAt)) - Number(Boolean(b.earnedAt))));
 const redemptions = computed(() => portfolio.value.redemptions.filter((item) => item.programId === route.params.id));
+const certificates = computed(() => portfolio.value.certificates.filter((item) => item.programId === route.params.id));
 
 useHead(() => ({ title: `${program.value?.name || "Program"} · Points` }));
+
+const unuse = async (certificate) => {
+  if (!window.confirm(`Mark “${certificate.title}” as unused?`)) return;
+  busyId.value = certificate.id;
+  try { await unuseCertificate(certificate.id); } catch { /* shown by the layout */ } finally { busyId.value = ""; }
+};
 
 const toggle = async (reward, earned) => {
   busyId.value = reward.id;

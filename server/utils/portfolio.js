@@ -1,11 +1,11 @@
-import { CATEGORIES, DEFAULT_SOURCE, PROGRAM_PRESETS, VALUATION_SOURCES, presetById, totalValue } from "#shared/programs.js";
+import { CATEGORIES, DEFAULT_SOURCE, PROGRAM_PRESETS, VALUATION_SOURCES, portfolioValue, presetById } from "#shared/programs.js";
 
 const HISTORY_LIMIT = 730;
 
 // All data is keyed by user id, so adding accounts later needs no data migration for the first user.
 const keyFor = (userId) => `users:${userId}:portfolio`;
 
-const emptyPortfolio = () => ({ version: 3, settings: { valuationSource: DEFAULT_SOURCE }, programs: [], rewards: [], redemptions: [], history: [], updatedAt: null });
+const emptyPortfolio = () => ({ version: 4, settings: { valuationSource: DEFAULT_SOURCE }, programs: [], rewards: [], redemptions: [], certificates: [], history: [], updatedAt: null });
 
 // Version 1 programs had no presetId; link them to a preset by name.
 const withPresetId = (program) => (program.presetId !== undefined ? program : { ...program, presetId: PROGRAM_PRESETS.find((preset) => preset.name === program.name)?.id ?? null });
@@ -21,6 +21,8 @@ export const readPortfolio = async (userId) => {
     version: base.version,
     settings: { ...base.settings, ...stored.settings },
     programs: (stored.programs || []).map(withPresetId),
+    // Version 3 rewards were all points rewards.
+    rewards: (stored.rewards || []).map((reward) => (reward.kind ? reward : { ...reward, kind: "points" })),
   };
 };
 
@@ -28,7 +30,7 @@ export const writePortfolio = async (userId, portfolio) => {
   const now = new Date();
   const today = now.toISOString().slice(0, 10);
   const source = portfolio.settings.valuationSource;
-  const total = Math.round(totalValue(portfolio.programs, source) * 100) / 100;
+  const total = Math.round(portfolioValue(portfolio, source) * 100) / 100;
 
   // One snapshot per day: the latest save of the day wins. The source is recorded so totals stay explainable.
   const history = portfolio.history.filter((entry) => entry.date !== today);
@@ -92,13 +94,52 @@ export const adjustBalance = (portfolio, programId, delta) => {
   }
 };
 
+// A reward is either points or a free night certificate. A certificate has no points of its own;
+// it may have a point cap ("up to 35,000 points") and an expiration date.
 export const parseReward = (body) => {
+  const kind = body?.kind === "certificate" ? "certificate" : "points";
   const title = text(body?.title, 120);
   const requirement = text(body?.requirement, 300);
   const dueDate = body?.dueDate ? body.dueDate : null;
   if (!title) throw createError({ statusCode: 400, statusMessage: "Describe the reward." });
   if (dueDate !== null && !isDate(dueDate)) throw createError({ statusCode: 400, statusMessage: "Use a valid due date." });
-  return { title, points: points(body?.points, "Reward points"), requirement, dueDate };
+
+  if (kind === "points") {
+    return { kind, title, points: points(body?.points, "Reward points"), requirement, dueDate, pointCap: null, certExpiresAt: null };
+  }
+
+  const pointCap = body?.pointCap ? points(body.pointCap, "Point cap") : null;
+  const certExpiresAt = body?.certExpiresAt ? body.certExpiresAt : null;
+  if (certExpiresAt !== null && !isDate(certExpiresAt)) throw createError({ statusCode: 400, statusMessage: "Use a valid expiration date." });
+  return { kind, title, points: 0, requirement, dueDate, pointCap, certExpiresAt };
+};
+
+// Earning a certificate reward puts a free night in the program's wallet.
+export const addCertificateFor = (portfolio, reward) => {
+  portfolio.certificates.push({
+    id: crypto.randomUUID(),
+    rewardId: reward.id,
+    programId: reward.programId,
+    programName: reward.programName,
+    title: reward.title,
+    pointCap: reward.pointCap,
+    expiresAt: reward.certExpiresAt,
+    earnedAt: reward.earnedAt,
+    usedAt: null,
+    usedFor: "",
+    cashPrice: 0,
+    feesPaid: 0,
+  });
+};
+
+export const certificateFor = (portfolio, rewardId) => portfolio.certificates.find((item) => item.rewardId === rewardId) || null;
+
+export const parseCertificateUse = (body) => {
+  const usedFor = text(body?.usedFor, 120);
+  const usedAt = body?.usedAt || today();
+  if (!usedFor) throw createError({ statusCode: 400, statusMessage: "Say where you stayed." });
+  if (!isDate(usedAt) || usedAt > today()) throw createError({ statusCode: 400, statusMessage: "The stay date can't be in the future." });
+  return { usedFor, usedAt, cashPrice: money(body?.cashPrice, "Cash price"), feesPaid: money(body?.feesPaid, "Taxes and fees") };
 };
 
 export const parseEarnedAt = (value) => {

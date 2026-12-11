@@ -14,7 +14,11 @@
         <p v-if="reward.earnedAt" class="reward-list__status">Earned {{ format.date(reward.earnedAt) }}</p>
         <p v-else-if="reward.dueDate" class="reward-list__status" :class="{ 'reward-list__status--late': daysLeft(reward) < 0 }">{{ dueLabel(reward) }}</p>
       </div>
-      <div class="reward-list__amount">
+      <div v-if="reward.kind === 'certificate'" class="reward-list__amount">
+        <span class="reward-list__points">Free night{{ reward.pointCap ? ` · up to ${format.points(reward.pointCap)}` : "" }}</span>
+        <span v-if="reward.pointCap" class="reward-list__value">{{ format.money(pointsValue(reward.pointCap, programs, reward.programId, source)) }}</span>
+      </div>
+      <div v-else class="reward-list__amount">
         <span class="reward-list__points">+{{ format.points(reward.points) }}</span>
         <span class="reward-list__value">{{ format.money(pointsValue(reward.points, programs, reward.programId, source)) }}</span>
       </div>

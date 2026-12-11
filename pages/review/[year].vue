@@ -10,7 +10,7 @@
         </nav>
 
         <p v-if="hasActivity" class="review__headline">
-          You earned <strong>{{ format.points(review.pointsEarned) }} points</strong> worth about <strong>{{ format.wholeMoney(review.valueEarned) }}</strong><template v-if="review.redemptions.length">, and saved <strong>{{ format.wholeMoney(review.cashSaved) }}</strong> by booking travel with points</template>.
+          You earned <strong>{{ earnedPhrase }}</strong> worth about <strong>{{ format.wholeMoney(review.valueEarned) }}</strong><template v-if="review.cashSaved">, and saved <strong>{{ format.wholeMoney(review.cashSaved) }}</strong> on travel</template>.
         </p>
         <p v-else class="review__headline">Nothing logged for {{ year }} yet. Check off <NuxtLink class="review__inline-link" to="/rewards">rewards</NuxtLink> and log <NuxtLink class="review__inline-link" to="/redemptions">redemptions</NuxtLink>, and your year will add up here.</p>
 
@@ -28,7 +28,7 @@
           <div class="review__stat">
             <dt>Saved on travel</dt>
             <dd>{{ format.money(review.cashSaved) }}</dd>
-            <span class="review__stat-note">{{ review.redemptions.length }} redemption{{ review.redemptions.length === 1 ? "" : "s" }}</span>
+            <span class="review__stat-note">{{ review.redemptions.length }} redemption{{ review.redemptions.length === 1 ? "" : "s" }}<template v-if="review.nightsUsed.length"> · {{ review.nightsUsed.length }} free night{{ review.nightsUsed.length === 1 ? "" : "s" }}</template></span>
           </div>
           <div class="review__stat">
             <dt>Value per point redeemed</dt>
@@ -44,7 +44,7 @@
             <li v-for="entry in review.programs" :key="entry.programId" class="review__bar-row">
               <span class="review__bar-label">{{ entry.name }}</span>
               <span class="review__bar-track" aria-hidden="true"><span class="review__bar" :style="{ width: `${barWidth(entry)}%` }"></span></span>
-              <span class="review__bar-value">{{ format.points(entry.points) }} pts · {{ format.money(entry.value) }}</span>
+              <span class="review__bar-value">{{ [entry.points ? `${format.points(entry.points)} pts` : "", entry.nights ? `${entry.nights} free night${entry.nights === 1 ? "" : "s"}` : ""].filter(Boolean).join(" + ") }} · {{ format.money(entry.value) }}</span>
             </li>
           </ul>
         </section>
@@ -67,12 +67,18 @@
                 <span class="review__list-title">{{ reward.title }}</span>
                 <span class="review__list-meta">{{ reward.programName }} · {{ format.date(reward.earnedAt) }}</span>
               </span>
-              <span class="review__list-value">+{{ format.points(reward.points) }}</span>
+              <span class="review__list-value">{{ reward.kind === "certificate" ? "Free night" : `+${format.points(reward.points)}` }}</span>
             </li>
           </ul>
         </section>
 
-        <section v-if="review.redemptions.length" class="review__section" aria-labelledby="redeemed-title">
+        <section v-if="review.nightsUsed.length" class="review__section" aria-labelledby="nights-title">
+        <p class="section-label">Stayed for free</p>
+        <h2 id="nights-title">Free nights <em>used</em></h2>
+        <CertificateList :certificates="review.nightsUsed" :programs="portfolio.programs" :source="source" />
+      </section>
+
+      <section v-if="review.redemptions.length" class="review__section" aria-labelledby="redeemed-title">
           <p class="section-label">Booked with points</p>
           <h2 id="redeemed-title">Travel <em>redeemed</em></h2>
           <RedemptionList :redemptions="review.redemptions" :removable="false" />
@@ -100,7 +106,14 @@ const format = useFormat();
 const sourceName = computed(() => (source.value === "custom" ? "your" : VALUATION_SOURCES[source.value].name));
 const review = computed(() => (portfolio.value ? yearInReview(portfolio.value, year.value, source.value) : null));
 const years = computed(() => (portfolio.value ? reviewYears(portfolio.value) : []));
-const hasActivity = computed(() => review.value && (review.value.rewardsEarned || review.value.redemptions.length));
+// "12,000 points", "1 free night", or "12,000 points and 1 free night".
+const earnedPhrase = computed(() => {
+  const parts = [];
+  if (review.value.pointsEarned || !review.value.nightsEarned) parts.push(`${format.points(review.value.pointsEarned)} points`);
+  if (review.value.nightsEarned) parts.push(`${review.value.nightsEarned} free night${review.value.nightsEarned === 1 ? "" : "s"}`);
+  return parts.join(" and ");
+});
+const hasActivity = computed(() => review.value && (review.value.rewardsEarned || review.value.redemptions.length || review.value.nightsUsed.length));
 const earned = computed(() => (portfolio.value?.rewards || []).filter((reward) => reward.earnedAt?.startsWith(String(year.value))).sort((a, b) => b.earnedAt.localeCompare(a.earnedAt)));
 
 const barWidth = (entry) => {

@@ -45,6 +45,8 @@ export const usePortfolio = () => {
     removeReward: (id) => run(() => $fetch(`/api/rewards/${id}`, { method: "DELETE" })),
     addRedemption: (redemption) => run(() => $fetch("/api/redemptions", { method: "POST", body: redemption })),
     removeRedemption: (id) => run(() => $fetch(`/api/redemptions/${id}`, { method: "DELETE" })),
+    useCertificate: (id, use) => run(() => $fetch(`/api/certificates/${id}/use`, { method: "PUT", body: use })),
+    unuseCertificate: (id) => run(() => $fetch(`/api/certificates/${id}/use`, { method: "DELETE" })),
     setSource: (valuationSource) => run(() => $fetch("/api/settings", { method: "PUT", body: { valuationSource } })),
   };
 };

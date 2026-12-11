@@ -9,13 +9,23 @@ export default defineEventHandler(async (event) => {
   const earned = Boolean(body?.earned);
   if (earned && !reward.earnedAt) {
     reward.earnedAt = parseEarnedAt(body?.earnedAt);
-    reward.addedToBalance = true;
-    adjustBalance(portfolio, reward.programId, reward.points);
+    if (reward.kind === "certificate") {
+      addCertificateFor(portfolio, reward);
+    } else {
+      reward.addedToBalance = true;
+      adjustBalance(portfolio, reward.programId, reward.points);
+    }
   } else if (!earned && reward.earnedAt) {
-    // Un-checking means it isn't earned, so its points come out of the balance either way.
+    if (reward.kind === "certificate") {
+      const certificate = certificateFor(portfolio, reward.id);
+      if (certificate?.usedAt) throw createError({ statusCode: 400, statusMessage: "This free night has been used. Mark it unused first." });
+      portfolio.certificates = portfolio.certificates.filter((item) => item.rewardId !== reward.id);
+    } else {
+      // Un-checking means it isn't earned, so its points come out of the balance either way.
+      reward.addedToBalance = false;
+      adjustBalance(portfolio, reward.programId, -reward.points);
+    }
     reward.earnedAt = null;
-    reward.addedToBalance = false;
-    adjustBalance(portfolio, reward.programId, -reward.points);
   }
 
   return writePortfolio(event.context.userId, portfolio);

@@ -9,7 +9,9 @@ export default defineEventHandler(async (event) => {
 
   if (body?.status === "earned") {
     reward.earnedAt = parseEarnedAt(body.earnedAt);
-    if (body.addToBalance) {
+    if (reward.kind === "certificate") {
+      addCertificateFor(portfolio, reward);
+    } else if (body.addToBalance) {
       adjustBalance(portfolio, program.id, reward.points);
       reward.addedToBalance = true;
     }
