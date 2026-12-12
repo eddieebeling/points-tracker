@@ -22,10 +22,16 @@ export const userIdFor = (event, email) => {
   return email === normalizeEmail(ownerEmail) ? "owner" : `u_${sha256(email).slice(0, 24)}`;
 };
 
+// Who gets a sign-in code: the owner, invited beta testers, or anyone once sign-ups are open.
+// Everyone else sees the same "check your email" response, so the form doesn't reveal who's invited.
 export const canSignIn = (event, email) => {
-  const { ownerEmail, allowSignups } = useRuntimeConfig(event);
-  return email === normalizeEmail(ownerEmail) || allowSignups === true || allowSignups === "true";
+  const { ownerEmail, allowSignups, betaEmails } = useRuntimeConfig(event);
+  if (email === normalizeEmail(ownerEmail) || allowSignups === true || allowSignups === "true") return true;
+  return betaList(betaEmails).includes(email);
 };
+
+// NUXT_BETA_EMAILS may arrive as a string ("a@x.com, b@y.com") or, if it looks like JSON, already parsed.
+const betaList = (value) => (Array.isArray(value) ? value : String(value || "").split(/[,\s]+/)).map((item) => normalizeEmail(String(item))).filter(Boolean);
 
 const hashCode = (event, email, code) => createHmac("sha256", useRuntimeConfig(event).sessionSecret).update(`${email}:${code}`).digest();
 

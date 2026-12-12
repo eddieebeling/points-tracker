@@ -30,6 +30,7 @@ Sign in with the owner email. Without a Resend key, the 6-digit code is printed 
    - `NUXT_OWNER_EMAIL`: the email you sign in with
    - `NUXT_RESEND_API_KEY`: your Resend API key
    - `NUXT_EMAIL_FROM`: the sender, e.g. `Points <signin@yourdomain.com>`, on the domain you verified
+   - `NUXT_BETA_EMAILS`: optional, comma-separated testers who may sign in
    - `NUXT_ALLOW_SIGNUPS`: `false` for now
 4. Deploy. Data is stored in Netlify Blobs (store `points`), created automatically.
 
@@ -53,4 +54,4 @@ AwardWallet is a live source: `server/utils/awardwallet.js` fetches its public e
 
 ## Opening sign-ups
 
-Only `NUXT_OWNER_EMAIL` can sign in today, and it opens the original `owner` data. Set `NUXT_ALLOW_SIGNUPS=true` to let anyone sign in with their email: each new address gets its own empty portfolio, keyed by a hash of the email. The sign-in form gives the same response for every address, so it can't be used to find out who has an account.
+Only `NUXT_OWNER_EMAIL` can sign in today, and it opens the original `owner` data. To invite beta testers, list their emails in `NUXT_BETA_EMAILS` (comma-separated) and redeploy; remove an address to stop new sign-ins (an existing session lasts until it expires, or until `NUXT_SESSION_SECRET` changes). Set `NUXT_ALLOW_SIGNUPS=true` to let anyone sign in with their email: each new address gets its own empty portfolio, keyed by a hash of the email. The sign-in form gives the same response for every address, so it can't be used to find out who has an account.

@@ -14,6 +14,8 @@ export default defineNuxtConfig({
     sessionSecret: "",
     ownerEmail: "",
     allowSignups: false,
+    // Invite-only beta: comma-separated emails that may sign in besides the owner.
+    betaEmails: "",
     resendApiKey: "",
     emailFrom: "",
   },
