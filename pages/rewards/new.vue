@@ -1,8 +1,7 @@
 <template>
   <div v-if="portfolio" class="view view--narrow">
     <PageHeader title="Add a reward" :back="back" />
-    <RewardForm v-if="portfolio.programs.length" :programs="portfolio.programs" :initial-program-id="route.query.program" :saving="saving" @save="save" @cancel="navigateTo(back.to)" />
-    <p v-else class="view__empty">Add a program first. <NuxtLink class="view__inline-link" to="/programs/new">Add a program</NuxtLink></p>
+    <RewardForm :programs="portfolio.programs" :initial-program-id="route.query.program" :saving="saving" @save="save" @cancel="navigateTo(back.to)" />
   </div>
 </template>
 

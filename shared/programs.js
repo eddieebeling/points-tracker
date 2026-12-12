@@ -51,6 +51,17 @@ export const PROGRAM_PRESETS = [
   { id: "united", name: "United MileagePlus", category: "airline", values: { tpg: 1.2, nerdwallet: 1.2, awardwallet: 2.18 } },
   { id: "southwest", name: "Southwest Rapid Rewards", category: "airline", values: { tpg: 1.25, nerdwallet: 1.4, awardwallet: 1.52 } },
   { id: "atmos", name: "Alaska Atmos Rewards", category: "airline", values: { tpg: 1.6, nerdwallet: 1.8, awardwallet: 2.4 } },
+  // Common US programs, added 2026-12-11. Not every source values every program; when the chosen source has no value,
+  // the program's own value is used.
+  { id: "wells-fargo", name: "Wells Fargo Rewards", category: "card", values: { tpg: 1.8, nerdwallet: 1.4, awardwallet: 2.44 } },
+  { id: "us-bank", name: "U.S. Bank Rewards", category: "card", values: { tpg: 1.6, awardwallet: 1 } },
+  { id: "bank-of-america", name: "Bank of America Travel Rewards", category: "card", values: { nerdwallet: 1, awardwallet: 1 } },
+  { id: "discover", name: "Discover Miles", category: "card", values: { nerdwallet: 1, awardwallet: 1 } },
+  { id: "best-western", name: "Best Western Rewards", category: "hotel", values: { tpg: 0.6 } },
+  { id: "choice", name: "Choice Privileges", category: "hotel", values: { tpg: 0.8, nerdwallet: 0.8, awardwallet: 1.21 } },
+  { id: "wyndham", name: "Wyndham Rewards", category: "hotel", values: { tpg: 0.55, nerdwallet: 0.6, awardwallet: 1.34 } },
+  { id: "frontier", name: "Frontier Miles", category: "airline", values: { tpg: 1.3 } },
+  { id: "jetblue", name: "JetBlue TrueBlue", category: "airline", values: { tpg: 1.35, nerdwallet: 1.4, awardwallet: 1.24 } },
 ];
 
 export const CATEGORIES = {

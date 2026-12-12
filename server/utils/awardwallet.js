@@ -26,6 +26,13 @@ export const AWARDWALLET_PROVIDERS = {
   united: "United Airlines (Mileage Plus)",
   southwest: "Southwest Airlines (Rapid Rewards)",
   atmos: "Alaska Airlines (Atmos Rewards)",
+  "wells-fargo": "Wells Fargo (Rewards)",
+  "us-bank": "US Bank (Altitude Rewards)",
+  "bank-of-america": "Bank Of America",
+  "discover": "Discover Rewards",
+  "choice": "Choice Hotels (Choice Privileges)",
+  "wyndham": "Wyndham Rewards",
+  "jetblue": "JetBlue Airways (TrueBlue)",
 };
 
 const parseValues = (data) => {

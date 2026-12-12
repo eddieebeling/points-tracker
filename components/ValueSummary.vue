@@ -76,7 +76,8 @@ const totalPoints = computed(() => props.programs.reduce((sum, program) => sum +
 const change = computed(() => {
   const today = new Date().toISOString().slice(0, 10);
   const previous = props.history.filter((entry) => entry.date < today && entry.source === props.source).at(-1);
-  return previous ? { since: previous.date, amount: total.value - previous.totalValue } : null;
+  // Round to cents so a sub-cent difference shows as +$0.00, not −$0.00.
+  return previous ? { since: previous.date, amount: Math.round((total.value - previous.totalValue) * 100) / 100 } : null;
 });
 </script>
 

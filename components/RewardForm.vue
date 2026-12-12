@@ -9,7 +9,14 @@
     <div class="entry-form__grid">
       <FormField label="Program">
         <select v-model="form.programId" class="form-field__control" required :disabled="Boolean(reward)">
-          <option v-for="program in programs" :key="program.id" :value="program.id">{{ program.name }}</option>
+          <optgroup v-if="programs.length" label="Your programs">
+            <option v-for="program in programs" :key="program.id" :value="program.id">{{ program.name }}</option>
+          </optgroup>
+          <template v-if="!reward">
+            <optgroup v-for="group in otherPrograms" :key="group.category" :label="`${group.label} (new)`">
+              <option v-for="preset in group.presets" :key="preset.id" :value="`preset:${preset.id}`">{{ preset.name }}</option>
+            </optgroup>
+          </template>
         </select>
       </FormField>
       <FormField v-if="form.kind === 'points'" label="Points">
@@ -58,6 +65,8 @@
 </template>
 
 <script setup>
+import { CATEGORIES, PROGRAM_PRESETS } from "#shared/programs.js";
+
 const props = defineProps({
   reward: {
     type: Object,
@@ -82,6 +91,14 @@ const emit = defineEmits(["save", "cancel"]);
 const today = new Date().toISOString().slice(0, 10);
 const startingProgram = () => (props.programs.some((item) => item.id === props.initialProgramId) ? props.initialProgramId : props.programs[0]?.id || "");
 const blank = () => ({ kind: "points", programId: startingProgram(), title: "", points: null, pointCap: null, certExpiresAt: "", requirement: "", dueDate: "", status: "pending", earnedAt: today, addToBalance: false });
+// Listed programs you don't track yet, by category. Choosing one adds it (balance 0) when the reward is saved.
+const otherPrograms = computed(() => {
+  const tracked = new Set(props.programs.map((item) => item.presetId).filter(Boolean));
+  return Object.entries(CATEGORIES)
+    .map(([category, label]) => ({ category, label, presets: PROGRAM_PRESETS.filter((item) => item.category === category && !tracked.has(item.id)).sort((a, b) => a.name.localeCompare(b.name)) }))
+    .filter((group) => group.presets.length);
+});
+
 // The type can't change once a reward is earned; uncheck it first.
 const kindLocked = computed(() => Boolean(props.reward?.earnedAt));
 const form = reactive(blank());
@@ -90,5 +107,8 @@ watch(() => props.reward, (reward) => {
   Object.assign(form, blank(), reward ? { kind: reward.kind || "points", programId: reward.programId, title: reward.title, points: reward.points, pointCap: reward.pointCap, certExpiresAt: reward.certExpiresAt || "", requirement: reward.requirement, dueDate: reward.dueDate || "" } : {});
 }, { immediate: true });
 
-const submit = () => emit("save", { ...form, dueDate: form.dueDate || null, certExpiresAt: form.certExpiresAt || null, pointCap: form.pointCap || null });
+const submit = () => {
+  const [programId, presetId] = form.programId.startsWith("preset:") ? ["", form.programId.slice(7)] : [form.programId, null];
+  emit("save", { ...form, programId, presetId, dueDate: form.dueDate || null, certExpiresAt: form.certExpiresAt || null, pointCap: form.pointCap || null });
+};
 </script>
