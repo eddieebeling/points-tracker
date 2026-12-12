@@ -3,7 +3,9 @@
     <FormField v-if="!program" label="Start from a program" hint="Programs from this list are valued by your chosen source. Pick “Custom program” for anything else.">
       <select v-model="form.presetId" class="form-field__control" @change="applyPreset">
         <option :value="null">Custom program</option>
-        <option v-for="item in PROGRAM_PRESETS" :key="item.id" :value="item.id">{{ item.name }}</option>
+        <optgroup v-for="group in presetGroups" :key="group.category" :label="group.label">
+          <option v-for="item in group.presets" :key="item.id" :value="item.id">{{ item.name }}</option>
+        </optgroup>
       </select>
     </FormField>
 
@@ -71,11 +73,17 @@ const reset = () => {
 watch(() => props.program, reset, { immediate: true });
 
 // Seed "your value" from the chosen source (or TPG when the source is Custom), so switching to Custom later starts somewhere sensible.
+// Presets grouped by category for the select, alphabetical within each group.
+const presetGroups = Object.entries(CATEGORIES)
+  .map(([category, label]) => ({ category, label, presets: PROGRAM_PRESETS.filter((item) => item.category === category).sort((a, b) => a.name.localeCompare(b.name)) }))
+  .filter((group) => group.presets.length);
+
 const applyPreset = () => {
   const preset = presetById(form.presetId);
   if (!preset) return;
-  const seedSource = props.source === "custom" ? DEFAULT_SOURCE : props.source;
-  Object.assign(form, { name: preset.name, category: preset.category, centsPerPoint: preset.values[seedSource] });
+  // Seed "your value" from the chosen source, or the first source that values this program.
+  const seedSource = [props.source, DEFAULT_SOURCE, "nerdwallet", "awardwallet"].find((key) => preset.values[key] !== undefined);
+  Object.assign(form, { name: preset.name, category: preset.category, centsPerPoint: preset.values[seedSource] ?? form.centsPerPoint });
 };
 
 const valueHint = computed(() => {
@@ -83,7 +91,11 @@ const valueHint = computed(() => {
   const used = valuationFor(draft, props.source);
   const estimate = `${format.points(draft.balance)} points ≈ ${format.money(programValue(draft, props.source))}`;
 
-  if (used.source === "custom") return estimate;
+  if (used.source === "custom") {
+    // A preset the chosen source doesn't value falls back to your value; say so.
+    const unvalued = form.presetId && props.source !== "custom";
+    return unvalued ? `${VALUATION_SOURCES[props.source].name} doesn't value this program, so your value is used. ${estimate}.` : estimate;
+  }
 
   const sourceInfo = VALUATION_SOURCES[used.source];
   const note = presetById(form.presetId)?.notes?.[used.source];

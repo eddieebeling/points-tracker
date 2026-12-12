@@ -44,6 +44,15 @@ export const writePortfolio = async (userId, { valuations: _ignored, ...portfoli
   return { ...next, valuations: { awardwallet } };
 };
 
+// A program created from a preset with a zero balance, e.g. when a reward is added for a program
+// you don't track yet. "Your value" is seeded from the first source that values the preset.
+export const programFromPreset = (presetId, source) => {
+  const preset = presetById(presetId);
+  if (!preset) throw createError({ statusCode: 400, statusMessage: "Choose a program." });
+  const seed = [source, DEFAULT_SOURCE, "nerdwallet", "awardwallet"].map((key) => preset.values[key]).find((value) => value !== undefined) ?? 1;
+  return { id: crypto.randomUUID(), ...parseProgram({ name: preset.name, category: preset.category, presetId: preset.id, balance: 0, centsPerPoint: seed }), updatedAt: new Date().toISOString() };
+};
+
 export const parseProgram = (body) => {
   const name = typeof body?.name === "string" ? body.name.trim() : "";
   const category = Object.hasOwn(CATEGORIES, body?.category) ? body.category : "other";
